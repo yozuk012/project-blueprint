@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f1eb">
+  <meta name="description" content="NOCTURNE — temukan musik berdasarkan suasana hati.">
+  <title>NOCTURNE — Find your frequency</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.10"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-paper: #f3f1eb;
+      --color-ink: #171717;
+      --color-muted: #77766f;
+      --color-line: #d8d5cc;
+      --color-acid: #d6fb57;
+      --color-panel: #e9e6dd;
+      --font-display: "Arial Narrow", "Helvetica Neue", sans-serif;
+      --font-body: "Inter", "Helvetica Neue", Arial, sans-serif;
+    }
+  </style>
+  <style>
+    :root{color-scheme:light;--paper:#f3f1eb;--ink:#171717;--muted:#77766f;--line:#d8d5cc;--acid:#d6fb57;--panel:#e9e6dd}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,"Helvetica Neue",Arial,sans-serif;min-height:100vh;min-height:100dvh}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #6b7d23;outline-offset:3px}
+    .display{font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;letter-spacing:-.065em;font-stretch:condensed}
+    .grain{position:relative;isolation:isolate}
+    .grain:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.11;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E")}
+    .chrome{background:linear-gradient(145deg,#fff 0%,#d8d8d5 18%,#fafafa 32%,#a9aaa8 48%,#f4f4f1 62%,#b7b8b5 78%,#fff 100%);box-shadow:inset 1px 1px 1px #fff,inset -2px -3px 5px #7778,0 12px 26px #0002}
+    .chrome-text{background:linear-gradient(180deg,#777 0%,#fff 25%,#777 48%,#222 52%,#aaa 74%,#555 100%);background-clip:text;color:transparent}
+    .track{height:3px;background:#d0cec7;overflow:hidden;border-radius:10px}
+    .track>span{display:block;height:100%;width:36%;background:var(--ink);border-radius:10px;transition:width .18s ease}
+    .mood[aria-pressed="true"]{background:var(--acid);border-color:var(--ink);color:var(--ink)}
+    .mood{transition:background .16s ease,border-color .16s ease,transform .16s ease}
+    .mood:active{transform:scale(.97)}
+    .cover{position:relative;overflow:hidden;isolation:isolate}
+    .cover:before,.cover:after{content:"";position:absolute;inset:0;pointer-events:none}
+    .cover:before{background:radial-gradient(circle at 70% 24%,#fff9,transparent 25%),linear-gradient(135deg,transparent 40%,#0002)}
+    .cover:after{inset:auto -12% -44% 24%;height:80%;border:1px solid #ffffff66;border-radius:50%;transform:rotate(-24deg);box-shadow:0 0 0 16px #ffffff0d,0 0 0 32px #ffffff0d}
+    .cover-a{background:linear-gradient(135deg,#b2b3a2,#4f5a4d 55%,#1e2926)}
+    .cover-b{background:linear-gradient(135deg,#d8a67e,#7c4d42 55%,#292322)}
+    .cover-c{background:linear-gradient(135deg,#c4c8d2,#596174 55%,#252a38)}
+    .cover-d{background:linear-gradient(135deg,#d7d2b8,#938b62 55%,#343426)}
+    .cover-e{background:linear-gradient(135deg,#c9b4c2,#76566d 55%,#302536)}
+    .cover-f{background:linear-gradient(135deg,#d5c2a1,#8a6742 55%,#2d2922)}
+    .disc{border-radius:50%;background:repeating-radial-gradient(circle,#191919 0 1px,#303030 2px 3px,#111 4px 5px);box-shadow:0 6px 18px #0004;position:relative}
+    .disc:after{content:"";position:absolute;width:25%;height:25%;border-radius:50%;background:linear-gradient(135deg,#d6fb57,#9da94c);left:37.5%;top:37.5%;border:3px solid #171717}
+    .playing .disc{animation:spin 4s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes reveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    .intro{animation:reveal .55s cubic-bezier(.2,.7,.2,1) both}
+    .intro-delay{animation:reveal .65s .1s cubic-bezier(.2,.7,.2,1) both}
+    .toast{opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .nav-link[aria-current="page"]{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+    @media(hover:hover) and (pointer:fine){.mood:hover{background:#e8e5dc}.mood[aria-pressed="true"]:hover{background:var(--acid)}.album:hover .cover{transform:scale(1.025)}.album .cover{transition:transform .2s ease}}
+    @media(max-width:640px){.hero-title{font-size:clamp(4.3rem,21vw,7.5rem)}.chrome-player{position:sticky;bottom:12px;z-index:20}.hero-grid{grid-template-columns:1fr}.desktop-only{display:none}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body class="grain">
+  <header class="mx-auto flex max-w-[1440px] items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
+    <a href="#" class="flex items-center gap-3 no-underline text-ink" aria-label="NOCTURNE beranda">
+      <span class="grid h-9 w-9 place-items-center rounded-full border border-ink text-sm font-black">N.</span>
+      <span class="display text-xl font-black tracking-tight">NOCTURNE<span class="text-xs align-top">®</span></span>
+    </a>
+    <nav class="hidden items-center gap-8 text-sm font-medium md:flex" aria-label="Navigasi utama">
+      <a class="nav-link text-ink no-underline" href="#discover" aria-current="page">Discover</a>
+      <a class="nav-link text-ink no-underline" href="#mixes">Your mixes</a>
+      <a class="nav-link text-ink no-underline" href="#about">About</a>
+    </nav>
+    <button id="shuffleTop" class="flex min-h-11 items-center gap-2 rounded-full border border-ink px-4 text-sm font-semibold transition hover:bg-ink hover:text-white active:scale-95" type="button">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m16 3 4 4-4 4M4 7h3c5 0 5 10 10 10h3M16 13l4 4-4 4M4 17h3c1.8 0 2.9-1.4 3.8-3"/></svg>
+      Surprise me
+    </button>
+  </header>
+
+  <main id="discover" class="mx-auto max-w-[1440px] px-5 pb-28 sm:px-8 lg:px-12">
+    <section class="hero-grid grid grid-cols-1 gap-8 border-t border-line pt-8 lg:grid-cols-[1.2fr_.8fr] lg:gap-14 lg:pt-12">
+      <div class="intro">
+        <div class="mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[.18em] text-muted">
+          <span class="h-2 w-2 rounded-full bg-[#8b9c4c]"></span> A personal listening space
+          <span class="ml-auto hidden sm:inline">Vol. 001 / 2026</span>
+        </div>
+        <h1 class="display hero-title max-w-[900px] text-[clamp(5rem,12vw,11rem)] font-black uppercase leading-[.78]">Find your<br><span class="chrome-text">frequency.</span></h1>
+        <div class="mt-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <p class="max-w-sm text-base leading-7 text-muted">Not every day sounds the same. Tell us where your head is at, and find a soundtrack that feels right.</p>
+          <a href="#moods" class="inline-flex min-h-12 w-fit items-center gap-3 border-b-2 border-ink pb-2 text-sm font-bold no-underline text-ink">Explore the moods <span aria-hidden="true">↘</span></a>
+        </div>
+      </div>
+      <div class="intro-delay relative flex min-h-[290px] items-center justify-center overflow-hidden rounded-sm bg-[#e6e3da] p-8 lg:min-h-[440px]">
+        <div class="absolute left-6 top-6 text-[10px] font-semibold uppercase tracking-[.2em] text-muted">The listening object / 01</div>
+        <div class="absolute bottom-6 right-6 text-[10px] uppercase tracking-[.18em] text-muted">Analog state of mind</div>
+        <div class="chrome relative grid h-56 w-56 place-items-center rounded-full sm:h-64 sm:w-64">
+          <div class="disc h-[82%] w-[82%]"></div>
+          <div class="absolute right-[-14px] top-[42%] h-24 w-3 rotate-[28deg] rounded-full bg-gradient-to-r from-[#777] via-white to-[#777] shadow-lg"></div>
+          <div class="absolute bottom-[-14px] left-[42%] h-9 w-9 rounded-full border border-[#777] bg-gradient-to-br from-white to-[#888] shadow-md"></div>
+        </div>
+        <div class="absolute left-7 top-1/2 -translate-y-1/2 text-[10px] font-bold tracking-[.2em] text-[#777] [writing-mode:vertical-rl]">SIDE A — PLAY YOURSELF</div>
+      </div>
+    </section>
+
+    <section id="moods" class="mt-20 border-t border-line pt-7">
+      <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+        <div><p class="mb-2 text-xs font-semibold uppercase tracking-[.16em] text-muted">Start with a feeling</p><h2 class="display text-4xl font-bold sm:text-5xl">What’s your mood?</h2></div>
+        <p class="max-w-xs text-sm leading-6 text-muted">Pick one. We’ll tune the selection to match your current state of mind.</p>
+      </div>
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Pilih suasana hati">
+        <button class="mood min-h-12 rounded-full border border-line px-5 text-sm font-semibold" data-mood="all" aria-pressed="true">All frequencies</button>
+        <button class="mood min-h-12 rounded-full border border-line px-5 text-sm font-semibold" data-mood="focus" aria-pressed="false">Deep focus</button>
+        <button class="mood min-h-12 rounded-full border border-line px-5 text-sm font-semibold" data-mood="slow" aria-pressed="false">Slow living</button>
+        <button class="mood min-h-12 rounded-full border border-line px-5 text-sm font-semibold" data-mood="energy" aria-pressed="false">Need a spark</button>
+        <button class="mood min-h-12 rounded-full border border-line px-5 text-sm font-semibold" data-mood="blue" aria-pressed="false">A little blue</button>
+      </div>
+    </section>
+
+    <section id="mixes" class="mt-16">
+      <div class="mb-7 flex items-end justify-between border-b border-line pb-4">
+        <div><p class="mb-2 text-xs font-semibold uppercase tracking-[.16em] text-muted">Curated for the in-between</p><h2 class="display text-4xl font-bold sm:text-5xl">The rotation<span class="text-[#929087]">.</span></h2></div>
+        <span id="resultCount" class="text-xs font-semibold text-muted">06 selections</span>
+      </div>
+      <div id="albumGrid" class="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-6">
+        <article class="album min-w-0" data-tags="slow blue">
+          <button class="cover cover-a relative mb-4 block aspect-square w-full text-left" data-play="Still / Here" aria-label="Putar Still / Here">
+            <span class="absolute left-3 top-3 text-[10px] font-bold tracking-widest text-white">N° 001</span><span class="disc absolute bottom-3 right-3 h-12 w-12"></span>
+          </button><h3 class="truncate text-sm font-bold">Still / Here</h3><p class="mt-1 text-xs text-muted">Mira Sol · Ambient</p>
+        </article>
+        <article class="album min-w-0" data-tags="focus">
+          <button class="cover cover-b relative mb-4 block aspect-square w-full text-left" data-play="Soft Geometry" aria-label="Putar Soft Geometry">
+            <span class="absolute left-3 top-3 text-[10px] font-bold tracking-widest text-white">N° 002</span><span class="absolute bottom-3 left-3 text-3xl font-black text-white">SG.</span>
+          </button><h3 class="truncate text-sm font-bold">Soft Geometry</h3><p class="mt-1 text-xs text-muted">North Arcade · Downtempo</p>
+        </article>
+        <article class="album min-w-0" data-tags="energy">
+          <button class="cover cover-c relative mb-4 block aspect-square w-full text-left" data-play="Blue Hour Run" aria-label="Putar Blue Hour Run">
+            <span class="absolute left-3 top-3 text-[10px] font-bold tracking-widest text-white">N° 003</span><span class="absolute inset-0 grid place-items-center"><span class="display text-5xl font-black text-white/90">RUN</span></span>
+          </button><h3 class="truncate text-sm font-bold">Blue Hour Run</h3><p class="mt-1 text-xs text-muted">Kite Theory · Electronic</p>
+        </article>
+        <article class="album min-w-0" data-tags="slow focus">
+          <button class="cover cover-d relative mb-4 block aspect-square w-full text-left" data-play="Golden Static" aria-label="Putar Golden Static">
+            <span class="absolute left-3 top-3 text-[10px] font-bold tracking-widest text-white">N° 004</span><span class="absolute bottom-3 right-3 text-xs font-bold tracking-[.2em] text-white">SIDE A</span>
+          </button><h3 class="truncate text-sm font-bold">Golden Static</h3><p class="mt-1 text-xs text-muted">June & Else · Jazz</p>
+        </article>
+        <article class="album min-w-0" data-tags="blue">
+          <button class="cover cover-e relative mb-4 block aspect-square w-full text-left" data-play="Letters at 2AM" aria-label="Putar Letters at 2AM">
+            <span class="absolute left-3 top-3 text-[10px] font-bold tracking-widest text-white">N° 005</span><span class="absolute bottom-3 left-3 text-2xl font-black leading-none text-white">2<br>AM</span>
+          </button><h3 class="truncate text-sm font-bold">Letters at 2AM</h3><p class="mt-1 text-xs text-muted">Velvet Cinema · Soul</p>
+        </article>
+        <article class="album min-w-0" data-tags="energy focus">
+          <button class="cover cover-f relative mb-4 block aspect-square w-full text-left" data-play="Open Windows" aria-label="Putar Open Windows">
+            <span class="absolute left-3 top-3 text-[10px] font-bold tracking-widest text-white">N° 006</span><span class="absolute inset-0 grid place-items-center"><span class="display -rotate-12 text-3xl font-black text-white">OPEN</span></span>
+          </button><h3 class="truncate text-sm font-bold">Open Windows</h3><p class="mt-1 text-xs text-muted">Sunday Service · Indie</p>
+        </article>
+      </div>
+      <div id="emptyState" class="hidden border border-dashed border-line px-6 py-12 text-center">
+        <p class="display text-3xl font-bold">Nothing on this frequency.</p><p class="mt-2 text-sm text-muted">Try another mood to hear a different selection.</p>
+        <button id="resetMood" class="mt-5 min-h-11 rounded-full bg-ink px-5 text-sm font-semibold text-white">Show all selections</button>
+      </div>
+    </section>
+
+    <section id="about" class="mt-20 grid gap-6 border-y border-line py-9 md:grid-cols-[1fr_1fr] md:items-center">
+      <h2 class="display max-w-lg text-4xl font-bold leading-[.95] sm:text-6xl">A quieter way to find what you need.</h2>
+      <div class="md:justify-self-end md:max-w-md"><p class="text-base leading-7 text-muted">NOCTURNE is a small listening experiment. No endless feeds, no noise. Just a few directions to help you land on the right sound.</p><p class="mt-4 text-xs text-muted">All artists and releases shown here are illustrative demo content.</p></div>
+    </section>
+  </main>
+
+  <div class="chrome-player chrome mx-auto flex w-[calc(100%-32px)] max-w-[900px] items-center gap-4 rounded-2xl border border-white/70 p-3 sm:gap-5 sm:px-5" aria-label="Pemutar musik demo">
+    <div id="playerDisc" class="disc h-11 w-11 shrink-0"></div>
+    <div class="min-w-0 flex-1">
+      <div class="flex items-center justify-between gap-3"><div class="min-w-0"><p id="nowTitle" class="truncate text-sm font-bold">Nothing playing</p><p id="nowArtist" class="mt-0.5 text-[11px] text-[#5f5f5b]">Choose a selection to begin</p></div><span id="playerTime" class="hidden text-[10px] tabular-nums text-[#666] sm:block">00:00 / 03:42</span></div>
+      <div class="track mt-2"><span id="progress"></span></div>
+    </div>
+    <button id="prevBtn" class="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink hover:bg-black/5" type="button" aria-label="Lagu sebelumnya"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zm13 0v14L9 12z"/></svg></button>
+    <button id="playBtn" class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink text-white transition hover:scale-105 active:scale-95" type="button" aria-label="Putar"><svg id="playIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg></button>
+    <button id="nextBtn" class="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink hover:bg-black/5" type="button" aria-label="Lagu berikutnya"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg></button>
+  </div>
+  <div id="toast" class="toast fixed bottom-28 left-1/2 z-30 -translate-x-1/2 rounded-full bg-ink px-5 py-3 text-xs font-semibold text-white shadow-xl" role="status" aria-live="polite">Selection updated</div>
+
+  <footer class="mx-auto mt-10 flex max-w-[1440px] flex-col gap-3 px-5 pb-8 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
+    <span>© 2026 NOCTURNE LISTENING CLUB</span><span>Made for the moments between everything.</span>
+  </footer>
+
+  <script>
+    (() => {
+      const moodButtons = [...document.querySelectorAll('.mood')];
+      const albums = [...document.querySelectorAll('.album')];
+      const emptyState = document.getElementById('emptyState');
+      const resultCount = document.getElementById('resultCount');
+      const toast = document.getElementById('toast');
+      const title = document.getElementById('nowTitle');
+      const artist = document.getElementById('nowArtist');
+      const playBtn = document.getElementById('playBtn');
+      const playIcon = document.getElementById('playIcon');
+      const playerDisc = document.getElementById('playerDisc');
+      const progress = document.getElementById('progress');
+      const playerTime = document.getElementById('playerTime');
+      const tracks = albums.map((el, i) => ({
+        title: el.querySelector('h3').textContent,
+        artist: el.querySelector('p').textContent.split(' · ')[0],
+        element: el,
+        duration: 210 + i * 13
+      }));
+      let current = -1, playing = false, elapsed = 0, ticker = null, toastTimer = null;
+
+      function notify(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1900);
+      }
+      function setMood(mood) {
+        moodButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.mood === mood)));
+        let visible = 0;
+        albums.forEach(album => {
+          const show = mood === 'all' || album.dataset.tags.split(' ').includes(mood);
+          album.hidden = !show;
+          if (show) visible++;
+        });
+        resultCount.textContent = `${String(visible).padStart(2,'0')} selections`;
+        emptyState.classList.toggle('hidden', visible !== 0);
+      }
+      moodButtons.forEach(btn => btn.addEventListener('click', () => setMood(btn.dataset.mood)));
+      document.getElementById('resetMood').addEventListener('click', () => setMood('all'));
+
+      function renderPlayer() {
+        const track = tracks[current];
+        title.textContent = track ? track.title : 'Nothing playing';
+        artist.textContent = track ? track.artist + ' · Demo preview' : 'Choose a selection to begin';
+        playerDisc.classList.toggle('playing', playing);
+        playBtn.setAttribute('aria-label', playing ? 'Jeda' : 'Putar');
+        playIcon.innerHTML = playing
+          ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>'
+          : '<path d="m8 5 12 7-12 7z"/>';
+        if (!track) { progress.style.width = '0%'; playerTime.textContent = '00:00 / 03:42'; }
+        else {
+          progress.style.width = `${Math.min(100, elapsed / track.duration * 100)}%`;
+          playerTime.textContent = `${formatTime(elapsed)} / ${formatTime(track.duration)}`;
+        }
+      }
+      function formatTime(seconds) { return `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`; }
+      function selectTrack(index, autoPlay = true) {
+        current = (index + tracks.length) % tracks.length;
+        elapsed = 0;
+        playing = autoPlay;
+        renderPlayer();
+        notify(`Now selected: ${tracks[current].title}`);
+        clearInterval(ticker);
+        if (playing) startTicker();
+      }
+      function startTicker() {
+        clearInterval(ticker);
+        ticker = setInterval(() => {
+          if (!playing || current < 0) return;
+          elapsed++;
+          if (elapsed >= tracks[current].duration) { selectTrack(current + 1, true); return; }
+          renderPlayer();
+        }, 1000);
+      }
+      albums.forEach((album, index) => {
+        album.querySelector('[data-play]').addEventListener('click', () => selectTrack(index, true));
+      });
+      playBtn.addEventListener('click', () => {
+        if (current < 0) { selectTrack(0, true); return; }
+        playing = !playing;
+        renderPlayer();
+        if (playing) startTicker(); else clearInterval(ticker);
+      });
+      document.getElementById('nextBtn').addEventListener('click', () => selectTrack(current < 0 ? 0 : current + 1, true));
+      document.getElementById('prevBtn').addEventListener('click', () => selectTrack(current <= 0 ? tracks.length - 1 : current - 1, true));
+      function surprise() {
+        const visible = tracks.map((t,i) => ({t,i})).filter(({t}) => !t.element.hidden);
+        const choices = visible.filter(({i}) => i !== current);
+        const chosen = choices[Math.floor(Math.random() * choices.length)] || visible[0];
+        if (chosen) selectTrack(chosen.i, true);
+        else { setMood('all'); selectTrack(Math.floor(Math.random() * tracks.length), true); }
+      }
+      document.getElementById('shuffleTop').addEventListener('click', surprise);
+      renderPlayer();
+    })();
+  </script>
+</body>
+</html>

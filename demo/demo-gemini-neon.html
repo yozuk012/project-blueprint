@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Tinta Tugu — Studio Cetak Risograph Yogyakarta</title>
+  <meta name="description" content="Studio cetak Risograph tinta kedelai di Yogyakarta. Uji tumpukan warna overprint, hitung estimasi biaya cetak, dan ajukan pesanan cetak secara langsung.">
+
+  <!-- Inisialisasi tema sebelum render pertama untuk mencegah kedipan warna -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('tinta-tugu-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {
+        // Fallback aman apabila penyimpanan lokal dibatasi browser
+      }
+    })();
+  </script>
+
+  <!-- Tailwind CSS dikunci ke versi eksak 3.4.17 -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: 'var(--bg-canvas)',
+            surface: 'var(--bg-surface)',
+            elevated: 'var(--bg-elevated)',
+            ink: 'var(--text-primary)',
+            muted: 'var(--text-secondary)',
+            rule: 'var(--border-line)',
+            'rule-strong': 'var(--border-strong)',
+            accent: 'var(--accent-primary)',
+            'accent-hover': 'var(--accent-hover)',
+            'accent-on': 'var(--accent-on)',
+            'status-ok-bg': 'var(--ok-bg)',
+            'status-ok-text': 'var(--ok-text)',
+            'status-err-bg': 'var(--err-bg)',
+            'status-err-text': 'var(--err-text)'
+          },
+          fontFamily: {
+            sans: ['"Helvetica Neue"', '"Nimbus Sans"', '"Liberation Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"SFMono-Regular"', '"Cascadia Mono"', 'Consolas', 'ui-monospace', 'monospace']
+          },
+          borderRadius: {
+            sharp: 'var(--radius-sharp)',
+            control: 'var(--radius-control)',
+            overlay: 'var(--radius-overlay)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- CSS murni: HANYA untuk kebutuhan yang tidak dapat/praktis dilakukan oleh Tailwind -->
+  <style>
+    :root {
+      /* Design Tokens — Mode Terang (Proporsi 60-30-10) */
+      --bg-canvas: #F5F6F8;
+      --bg-surface: #E7E9EE;
+      --bg-elevated: #FFFFFF;
+      --text-primary: #12151C;
+      --text-secondary: #474E5D;
+      --border-line: #C5CAD6;
+      --border-strong: #12151C;
+      --accent-primary: #1446A0;
+      --accent-hover: #0F357A;
+      --accent-on: #FFFFFF;
+
+      /* Status Semantik (WCAG AA >= 4.5:1) */
+      --ok-bg: #DCFCE7;
+      --ok-text: #166534;
+      --err-bg: #FEE2E2;
+      --err-text: #991B1B;
+
+      /* Hierarki Radius & Elevasi */
+      --radius-sharp: 2px;
+      --radius-control: 6px;
+      --radius-overlay: 12px;
+      --shadow-print: 6px 6px 0 var(--border-strong);
+      --shadow-overlay: 0 20px 40px -12px rgba(18, 21, 28, 0.28);
+
+      /* Variabel Dinamis Meja Uji Overprint */
+      --reg-shift: 0px;
+      --ink-1: #1446A0;
+      --ink-2: #EAB308;
+      --ink-3: #D62839;
+
+      /* Tipografi Cair */
+      --text-hero: clamp(2rem, 4.6vw, 3.5rem);
+      --text-h2: clamp(1.5rem, 2.8vw, 2.25rem);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg-canvas: #12151B;
+        --bg-surface: #1C2029;
+        --bg-elevated: #242A36;
+        --text-primary: #F1F3F7;
+        --text-secondary: #B0B7C6;
+        --border-line: #343C4D;
+        --border-strong: #68738A;
+        --accent-primary: #60A5FA;
+        --accent-hover: #93C5FD;
+        --accent-on: #0C1424;
+        --ok-bg: #052E16;
+        --ok-text: #86EFAC;
+        --err-bg: #450A0A;
+        --err-text: #FCA5A5;
+        --shadow-print: 6px 6px 0 rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #12151B;
+      --bg-surface: #1C2029;
+      --bg-elevated: #242A36;
+      --text-primary: #F1F3F7;
+      --text-secondary: #B0B7C6;
+      --border-line: #343C4D;
+      --border-strong: #68738A;
+      --accent-primary: #60A5FA;
+      --accent-hover: #93C5FD;
+      --accent-on: #0C1424;
+      --ok-bg: #052E16;
+      --ok-text: #86EFAC;
+      --err-bg: #450A0A;
+      --err-text: #FCA5A5;
+      --shadow-print: 6px 6px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    html {
+      overflow-x: clip;
+    }
+
+    body {
+      overflow-x: clip;
+      padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 48rem) {
+      body {
+        padding-bottom: 0;
+      }
+    }
+
+    /* Viewport aman dengan fallback 100vh -> 100dvh */
+    .hero-stage {
+      min-height: calc(100vh - 4.5rem);
+      min-height: calc(100dvh - 4.5rem);
+    }
+
+    .safe-top {
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Tipografi Cair */
+    .fluid-h1 {
+      font-size: var(--text-hero);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+    }
+
+    .fluid-h2 {
+      font-size: var(--text-h2);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+
+    /* Indikator fokus aksesibel (WCAG 2.2 AA) */
+    :focus-visible {
+      outline: 3px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    /* Hover hanya aktif di perangkat dengan pointer akurat */
+    @media (hover: hover) and (pointer: fine) {
+      .interactive-accent:hover {
+        background-color: var(--accent-hover);
+      }
+      .interactive-surface:hover {
+        background-color: var(--bg-surface);
+      }
+      .interactive-border:hover {
+        border-color: var(--border-strong);
+      }
+    }
+
+    /* SATU MOMEN YANG DIINGAT: Animasi 3-pass cetak registrasi Risograph (hanya transform & opacity) */
+    .print-sheet {
+      box-shadow: var(--shadow-print);
+      background-color: #FAFBFD;
+    }
+
+    .riso-layer {
+      mix-blend-mode: multiply;
+      transition: opacity 180ms ease-out, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+    }
+
+    .riso-layer[data-active="false"] {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .riso-layer-1 {
+      transform: translate3d(0, 0, 0);
+    }
+
+    .riso-layer-2 {
+      transform: translate3d(var(--reg-shift), calc(var(--reg-shift) * -0.5), 0);
+    }
+
+    .riso-layer-3 {
+      transform: translate3d(calc(var(--reg-shift) * -0.75), var(--reg-shift), 0);
+    }
+
+    @keyframes passEnterSheet {
+      from { opacity: 0; transform: translate3d(0, 14px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes passRegister1 {
+      0% { opacity: 0; transform: translate3d(-18px, -10px, 0) scale(0.98); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    @keyframes passRegister2 {
+      0% { opacity: 0; transform: translate3d(20px, 8px, 0) scale(0.98); }
+      100% { opacity: 1; transform: translate3d(var(--reg-shift), calc(var(--reg-shift) * -0.5), 0) scale(1); }
+    }
+
+    @keyframes passRegister3 {
+      0% { opacity: 0; transform: translate3d(-12px, 16px, 0) scale(0.98); }
+      100% { opacity: 1; transform: translate3d(calc(var(--reg-shift) * -0.75), var(--reg-shift), 0) scale(1); }
+    }
+
+    .is-printing .print-sheet-anim {
+      animation: passEnterSheet 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .is-printing .riso-layer-1[data-active="true"] {
+      animation: passRegister1 420ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+    }
+    .is-printing .riso-layer-2[data-active="true"] {
+      animation: passRegister2 440ms cubic-bezier(0.22, 1, 0.36, 1) 280ms both;
+    }
+    .is-printing .riso-layer-3[data-active="true"] {
+      animation: passRegister3 460ms cubic-bezier(0.22, 1, 0.36, 1) 440ms both;
+    }
+
+    /* Skeleton shimmer berbasis transform (60fps compositor-only) */
+    .skeleton-bar {
+      position: relative;
+      overflow: hidden;
+    }
+    .skeleton-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: translateX(-100%);
+      animation: shimmerSlide 1.1s linear infinite;
+    }
+    @keyframes shimmerSlide {
+      to { transform: translateX(100%); }
+    }
+
+    /* Container Queries untuk kartu katalog tinta adaptif */
+    .ink-card-wrap {
+      container-type: inline-size;
+    }
+    @container (min-width: 24rem) {
+      .ink-card-inner {
+        display: grid;
+        grid-template-columns: 7rem 1fr;
+        align-items: stretch;
+      }
+      .ink-swatch-box {
+        height: 100%;
+        min-height: 7.5rem;
+      }
+    }
+
+    /* Native <dialog>: Bottom Sheet di ponsel, Modal terpusat di desktop */
+    dialog.tugu-dialog {
+      box-shadow: var(--shadow-overlay);
+      opacity: 0;
+      transform: translate3d(0, 20px, 0);
+      transition: opacity 180ms ease-out, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), overlay 180ms allow-discrete, display 180ms allow-discrete;
+    }
+    dialog.tugu-dialog[open] {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    dialog.tugu-dialog::backdrop {
+      background: rgba(12, 16, 24, 0.56);
+      backdrop-filter: blur(2px);
+    }
+    @starting-style {
+      dialog.tugu-dialog[open] {
+        opacity: 0;
+        transform: translate3d(0, 20px, 0);
+      }
+    }
+    @media (max-width: 40rem) {
+      dialog.tugu-dialog {
+        margin: auto 0 0 0;
+        width: 100%;
+        max-width: 100%;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+      }
+    }
+
+    /* Input range kustom agar target sentuh nyaman */
+    input[type="range"].tugu-range {
+      accent-color: var(--accent-primary);
+    }
+
+    /* Transisi Toast */
+    .toast-item {
+      transition: opacity 180ms ease-out, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toast-enter {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+    }
+
+    /* Menghormati preferensi pengurangan gerak */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-canvas text-ink font-sans text-base leading-relaxed antialiased selection:bg-accent selection:text-accent-on">
+  <!-- Skip Link Aksesibilitas -->
+  <a href="#konten-utama" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-accent focus:text-accent-on focus:px-4 focus:py-3 focus:rounded-control focus:font-semibold">
+    Lewati ke konten utama
+  </a>
+
+  <!-- Header Navigasi Utama (Jakob's Law & Hick's Law: maks 5 menu) -->
+  <header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur-sm border-b border-rule safe-top">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <a href="#uji-tinta" class="flex items-center gap-3 min-h-[48px] pr-2 group">
+        <!-- Logo Geometris Bauhaus Inline SVG -->
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="shrink-0">
+          <rect x="2" y="2" width="13" height="28" fill="var(--accent-primary)"/>
+          <circle cx="22" cy="11" r="8" fill="#D62839"/>
+          <polygon points="15,30 30,30 22.5,18" fill="#EAB308"/>
+        </svg>
+        <span class="font-bold text-lg tracking-tight text-ink">Tinta Tugu</span>
+      </a>
+
+      <!-- Navigasi Desktop -->
+      <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-2">
+        <a href="#uji-tinta" class="px-4 py-3 min-h-[48px] inline-flex items-center text-sm font-medium text-ink rounded-control interactive-surface">Uji overprint</a>
+        <a href="#kalkulator" class="px-4 py-3 min-h-[48px] inline-flex items-center text-sm font-medium text-ink rounded-control interactive-surface">Kalkulator cetak</a>
+        <a href="#katalog-tinta" class="px-4 py-3 min-h-[48px] inline-flex items-center text-sm font-medium text-ink rounded-control interactive-surface">Drum tinta</a>
+        <a href="#pesan-cetak" class="px-4 py-3 min-h-[48px] inline-flex items-center text-sm font-medium text-ink rounded-control interactive-surface">Pesan cetak</a>
+      </nav>
+
+      <!-- Kontrol Sekunder: Panduan & Mode Gelap -->
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="btn-buka-panduan"
+          class="px-3 sm:px-4 min-h-[48px] inline-flex items-center gap-2 text-sm font-medium border border-rule bg-elevated text-ink rounded-control interactive-border active:scale-[0.98]"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="13" y2="17"/>
+          </svg>
+          <span class="hidden sm:inline">Panduan berkas</span>
+          <span class="sm:hidden">Panduan</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-tema"
+          aria-label="Ganti mode terang atau gelap"
+          aria-pressed="false"
+          class="min-w-[48px] min-h-[48px] inline-flex items-center justify-center border border-rule bg-elevated text-ink rounded-control interactive-border active:scale-[0.98]"
+        >
+          <svg id="ikon-matahari" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="hidden" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="ikon-bulan" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="konten-utama">
+    <!-- SECTION 1: HERO SWISS EDITORIAL + MEJA UJI OVERPRINT (SATU MOMEN YANG DIINGAT) -->
+    <section id="uji-tinta" class="hero-stage border-b border-rule flex items-center py-8 sm:py-12 lg:py-16">
+      <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+
+          <!-- Kolom Kiri (5 Kolom): Pesan Inti & Satu CTA Utama -->
+          <div class="lg:col-span-5 flex flex-col gap-6 lg:pt-4">
+            <div class="flex items-center gap-3 text-sm text-muted border-b border-rule pb-4">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-accent" aria-hidden="true"></span>
+              <span>Yogyakarta, buka Senin sampai Sabtu pukul 09.00–17.00 WIB</span>
+            </div>
+
+            <h1 class="fluid-h1 font-bold text-ink">
+              Cetak poster dan zine dengan tinta kedelai bertekstur nyata.
+            </h1>
+
+            <p class="text-muted text-base sm:text-lg max-w-[54ch]">
+              Tinta Tugu mencetak karya ilustrasi, buku seni, dan terbitan mandiri menggunakan mesin Risograph RZ-390. Pemesanan mulai 25 lembar dengan waktu pengerjaan 3 hari kerja.
+            </p>
+
+            <!-- Hanya SATU CTA Utama berwarna aksen kontras tinggi (Von Restorff Effect) -->
+            <div class="flex flex-col sm:flex-row gap-4 pt-2">
+              <a
+                href="#kalkulator"
+                class="min-h-[48px] px-6 py-3 bg-accent text-accent-on font-semibold rounded-control inline-flex items-center justify-center gap-2 interactive-accent active:scale-[0.98]"
+              >
+                <span>Hitung estimasi cetak</span>
+              </a>
+              <a
+                href="#katalog-tinta"
+                class="min-h-[48px] px-6 py-3 border border-rule-strong bg-transparent text-ink font-medium rounded-control inline-flex items-center justify-center interactive-surface active:scale-[0.98]"
+              >
+                <span>Lihat 6 warna drum</span>
+              </a>
+            </div>
+
+            <!-- Ringkasan Teknis Padat (Swiss Editorial Spec Grid) -->
+            <dl class="grid grid-cols-3 gap-4 pt-6 mt-2 border-t border-rule">
+              <div>
+                <dt class="text-sm text-muted">Ukuran maks</dt>
+                <dd class="font-mono font-semibold text-lg text-ink mt-1">A3 (297×420)</dd>
+              </div>
+              <div>
+                <dt class="text-sm text-muted">Min. cetak</dt>
+                <dd class="font-mono font-semibold text-lg text-ink mt-1">25 lembar</dd>
+              </div>
+              <div>
+                <dt class="text-sm text-muted">Selesai</dt>
+                <dd class="font-mono font-semibold text-lg text-ink mt-1">3 hari kerja</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Kolom Kanan (7 Kolom): SATU MOMEN YANG DIINGAT — Meja Uji Overprint Risograph -->
+          <div class="lg:col-span-7 bg-surface border border-rule p-4 sm:p-6 lg:p-8 rounded-sharp">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-4 mb-6 border-b border-rule">
+              <div>
+                <h2 class="text-base font-bold text-ink">Meja uji tumpukan warna (overprint)</h2>
+                <p class="text-sm text-muted">Nyalakan lapisan drum atau geser registrasi untuk melihat karakter cetak Risograph.</p>
+              </div>
+              <button
+                type="button"
+                id="btn-cetak-ulang"
+                class="min-h-[48px] px-4 py-2 text-sm font-medium bg-elevated border border-rule text-ink rounded-control inline-flex items-center gap-2 interactive-border active:scale-[0.98]"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="23 4 23 10 17 10"/>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                </svg>
+                <span>Cetak ulang lapisan</span>
+              </button>
+            </div>
+
+            <!-- Kanvas Poster Bauhaus dengan 3 Lapisan Tinta Nyata -->
+            <div id="kanvas-cetak" class="is-printing mb-6">
+              <div class="print-sheet print-sheet-anim relative w-full aspect-[4/3] border border-rule-strong overflow-hidden select-none">
+                <!-- Tanda Registrasi Cetak (Crop Marks) -->
+                <svg viewBox="0 0 640 480" class="w-full h-full block" role="img" aria-label="Simulasi poster geometris Bauhaus dengan tiga lapisan tinta Risograph yang saling menumpuk">
+                  <defs>
+                    <pattern id="halftone-dots" width="12" height="12" patternUnits="userSpaceOnUse">
+                      <circle cx="4" cy="4" r="2.2" fill="currentColor" opacity="0.55"/>
+                    </pattern>
+                    <pattern id="bauhaus-lines" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                      <line x1="0" y1="0" x2="0" y2="14" stroke="currentColor" stroke-width="3.5" opacity="0.5"/>
+                    </pattern>
+                  </defs>
+
+                  <!-- Grid Halus Kertas Uji -->
+                  <g stroke="#CBD5E1" stroke-width="0.75" opacity="0.6">
+                    <line x1="40" y1="0" x2="40" y2="480"/>
+                    <line x1="600" y1="0" x2="600" y2="480"/>
+                    <line x1="0" y1="40" x2="640" y2="40"/>
+                    <line x1="0" y1="440" x2="640" y2="440"/>
+                    <line x1="320" y1="40" x2="320" y2="440" stroke-dasharray="4 4"/>
+                  </g>
+
+                  <!-- Tanda Registrasi Sudut -->
+                  <g stroke="#12151C" stroke-width="1.25">
+                    <path d="M20 40h12M40 20v12M608 40h12M600 20v12M20 440h12M40 448v12M608 440h12M600 448v12"/>
+                    <circle cx="40" cy="40" r="4" fill="none"/>
+                    <circle cx="600" cy="440" r="4" fill="none"/>
+                  </g>
+
+                  <!-- Lapisan 1 (Default: Biru Kobalt) -->
+                  <g id="layer-1" class="riso-layer riso-layer-1" data-active="true" style="color: var(--ink-1);">
+                    <circle cx="245" cy="245" r="132" fill="currentColor" opacity="0.88"/>
+                    <rect x="405" y="78" width="150" height="118" fill="url(#halftone-dots)"/>
+                    <rect x="78" y="390" width="210" height="18" fill="currentColor"/>
+                  </g>
+
+                  <!-- Lapisan 2 (Default: Kuning Kenari) -->
+                  <g id="layer-2" class="riso-layer riso-layer-2" data-active="true" style="color: var(--ink-2);">
+                    <polygon points="295,92 555,408 210,408" fill="currentColor" opacity="0.9"/>
+                    <rect x="78" y="78" width="130" height="72" fill="currentColor" opacity="0.85"/>
+                  </g>
+
+                  <!-- Lapisan 3 (Default: Merah Karmin) -->
+                  <g id="layer-3" class="riso-layer riso-layer-3" data-active="true" style="color: var(--ink-3);">
+                    <rect x="198" y="185" width="175" height="175" fill="url(#bauhaus-lines)"/>
+                    <circle cx="468" cy="182" r="58" fill="currentColor" opacity="0.88"/>
+                    <rect x="405" y="346" width="150" height="24" fill="currentColor"/>
+                  </g>
+
+                  <!-- Teks Teknis Margin Lembar Cetak -->
+                  <text x="56" y="464" font-family="ui-monospace, Consolas, monospace" font-size="11" fill="#334155">
+                    EDISI UJI 01 / KERTAS MUNKEN 120GSM / TINTA KEDELAI
+                  </text>
+                  <text x="584" y="464" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="11" fill="#334155">
+                    RZ-390
+                  </text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Kontrol Lapisan Drum & Slider Registrasi -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <div class="md:col-span-7 flex flex-wrap gap-2" role="group" aria-label="Pilih lapisan drum tinta aktif">
+                <button
+                  type="button"
+                  data-layer-toggle="1"
+                  aria-pressed="true"
+                  class="min-h-[48px] px-3 py-2 text-sm font-medium bg-elevated border-2 border-rule-strong text-ink rounded-control inline-flex items-center gap-2 active:scale-[0.98]"
+                >
+                  <span id="dot-layer-1" class="w-3.5 h-3.5 rounded-full shrink-0 border border-black/20" style="background-color: var(--ink-1);" aria-hidden="true"></span>
+                  <span id="label-layer-1">1. Biru kobalt</span>
+                </button>
+                <button
+                  type="button"
+                  data-layer-toggle="2"
+                  aria-pressed="true"
+                  class="min-h-[48px] px-3 py-2 text-sm font-medium bg-elevated border-2 border-rule-strong text-ink rounded-control inline-flex items-center gap-2 active:scale-[0.98]"
+                >
+                  <span id="dot-layer-2" class="w-3.5 h-3.5 rounded-full shrink-0 border border-black/20" style="background-color: var(--ink-2);" aria-hidden="true"></span>
+                  <span id="label-layer-2">2. Kuning kenari</span>
+                </button>
+                <button
+                  type="button"
+                  data-layer-toggle="3"
+                  aria-pressed="true"
+                  class="min-h-[48px] px-3 py-2 text-sm font-medium bg-elevated border-2 border-rule-strong text-ink rounded-control inline-flex items-center gap-2 active:scale-[0.98]"
+                >
+                  <span id="dot-layer-3" class="w-3.5 h-3.5 rounded-full shrink-0 border border-black/20" style="background-color: var(--ink-3);" aria-hidden="true"></span>
+                  <span id="label-layer-3">3. Merah karmin</span>
+                </button>
+              </div>
+
+              <div class="md:col-span-5 bg-elevated border border-rule p-3 rounded-control">
+                <div class="flex items-center justify-between text-sm mb-2">
+                  <label for="slider-registrasi" class="font-medium text-ink">Geser registrasi</label>
+                  <output id="nilai-registrasi" for="slider-registrasi" class="font-mono text-xs text-muted">0,0 mm</output>
+                </div>
+                <input
+                  id="slider-registrasi"
+                  type="range"
+                  min="0"
+                  max="12"
+                  step="1"
+                  value="0"
+                  class="tugu-range w-full h-6 cursor-pointer"
+                >
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: BENTO GRID ASIMETRIS — KALKULATOR ESTIMASI & TABEL SPESIFIKASI KERTAS -->
+    <section id="kalkulator" class="py-12 sm:py-16 lg:py-24 border-b border-rule">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-[65ch] mb-8 sm:mb-12">
+          <h2 class="fluid-h2 font-bold text-ink">Kalkulator estimasi dan pilihan kertas</h2>
+          <p class="text-muted mt-3">
+            Harga cetak Risograph dihitung dari pembuatan pelat master per warna ditambah biaya cetak dan kertas per lembar. Semakin banyak eksemplar, biaya satuan makin rendah.
+          </p>
+        </div>
+
+        <!-- Susunan Bento Asimetris (7 : 5 di desktop) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Blok Bento 1 (7 Kolom): Kalkulator Interaktif -->
+          <div class="lg:col-span-7 bg-elevated border border-rule rounded-sharp p-6 sm:p-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <!-- Ukuran Kertas -->
+              <fieldset>
+                <legend class="text-sm font-semibold text-ink mb-2">Ukuran cetak</legend>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" data-calc-size="A4" aria-pressed="true" class="calc-size-btn min-h-[48px] px-4 py-2 text-sm font-semibold border-2 border-rule-strong bg-surface text-ink rounded-control">
+                    A4 (21×29,7)
+                  </button>
+                  <button type="button" data-calc-size="A3" aria-pressed="false" class="calc-size-btn min-h-[48px] px-4 py-2 text-sm font-medium border border-rule bg-elevated text-ink rounded-control interactive-surface">
+                    A3 (29,7×42)
+                  </button>
+                </div>
+              </fieldset>
+
+              <!-- Jumlah Warna Drum -->
+              <fieldset>
+                <legend class="text-sm font-semibold text-ink mb-2">Jumlah warna drum</legend>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" data-calc-colors="1" aria-pressed="false" class="calc-color-btn min-h-[48px] px-3 py-2 text-sm font-medium border border-rule bg-elevated text-ink rounded-control interactive-surface">
+                    1 warna
+                  </button>
+                  <button type="button" data-calc-colors="2" aria-pressed="true" class="calc-color-btn min-h-[48px] px-3 py-2 text-sm font-semibold border-2 border-rule-strong bg-surface text-ink rounded-control">
+                    2 warna
+                  </button>
+                  <button type="button" data-calc-colors="3" aria-pressed="false" class="calc-color-btn min-h-[48px] px-3 py-2 text-sm font-medium border border-rule bg-elevated text-ink rounded-control interactive-surface">
+                    3 warna
+                  </button>
+                </div>
+              </fieldset>
+
+              <!-- Jenis Kertas -->
+              <div>
+                <label for="pilih-kertas" class="block text-sm font-semibold text-ink mb-2">Jenis kertas</label>
+                <select
+                  id="pilih-kertas"
+                  class="w-full min-h-[48px] px-4 py-2 text-base bg-canvas border border-rule text-ink rounded-control"
+                >
+                  <option value="bookpaper">Bookpaper 90 gsm (hangat, ringan)</option>
+                  <option value="munken" selected>Munken Lynx 120 gsm (putih gading)</option>
+                  <option value="concorde">Concorde 220 gsm (tebal, poster)</option>
+                </select>
+              </div>
+
+              <!-- Jumlah Eksemplar -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label for="input-jumlah" class="text-sm font-semibold text-ink">Jumlah lembar</label>
+                  <span class="font-mono text-xs text-muted">25 – 500 lembar</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <input
+                    id="input-jumlah"
+                    type="number"
+                    inputmode="numeric"
+                    min="25"
+                    max="500"
+                    step="5"
+                    value="100"
+                    class="w-28 min-h-[48px] px-3 py-2 text-base font-mono bg-canvas border border-rule text-ink rounded-control"
+                  >
+                  <input
+                    id="slider-jumlah"
+                    type="range"
+                    min="25"
+                    max="500"
+                    step="5"
+                    value="100"
+                    aria-label="Geser jumlah lembar cetak"
+                    class="tugu-range flex-1 h-6 cursor-pointer"
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel Hasil Estimasi -->
+            <div class="mt-8 pt-6 border-t border-rule">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                <div class="bg-surface p-4 rounded-sharp">
+                  <p class="text-xs text-muted">Biaya pelat master</p>
+                  <p id="out-master" class="font-mono font-semibold text-lg text-ink mt-1">Rp60.000</p>
+                </div>
+                <div class="bg-surface p-4 rounded-sharp">
+                  <p class="text-xs text-muted">Biaya per lembar</p>
+                  <p id="out-satuan" class="font-mono font-semibold text-lg text-ink mt-1">Rp2.900</p>
+                </div>
+                <div class="bg-surface p-4 rounded-sharp border-l-4 border-accent">
+                  <p class="text-xs text-muted">Estimasi total</p>
+                  <p id="out-total" class="font-mono font-bold text-xl text-ink mt-1" aria-live="polite">Rp290.000</p>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <p id="out-durasi" class="text-sm text-muted">
+                  Perkiraan selesai: <strong class="text-ink font-semibold">3 hari kerja</strong> setelah berkas disetujui.
+                </p>
+                <button
+                  type="button"
+                  id="btn-terapkan-kalkulator"
+                  class="min-h-[48px] px-6 py-3 bg-accent text-accent-on font-semibold rounded-control inline-flex items-center justify-center interactive-accent active:scale-[0.98]"
+                >
+                  Terapkan ke formulir pesanan
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Blok Bento 2 & 3 (5 Kolom): Tabel Kertas Responsif + Jadwal Produksi -->
+          <div class="lg:col-span-5 flex flex-col gap-6">
+            <div class="bg-surface border border-rule rounded-sharp p-6">
+              <h3 class="text-base font-bold text-ink mb-4">Perbandingan stok kertas studio</h3>
+              <div class="overflow-x-auto -mx-2 px-2">
+                <table class="w-full text-left border-collapse text-sm min-w-[20rem]">
+                  <thead>
+                    <tr class="border-b-2 border-rule-strong text-ink">
+                      <th scope="col" class="py-2 pr-3 font-semibold">Kertas</th>
+                      <th scope="col" class="py-2 px-3 font-semibold">Gramatur</th>
+                      <th scope="col" class="py-2 pl-3 font-semibold">Cocok untuk</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-rule text-muted">
+                    <tr>
+                      <td class="py-3 pr-3 font-medium text-ink">Bookpaper</td>
+                      <td class="py-3 px-3 font-mono">90 gsm</td>
+                      <td class="py-3 pl-3">Isi zine, buklet lipat</td>
+                    </tr>
+                    <tr>
+                      <td class="py-3 pr-3 font-medium text-ink">Munken Lynx</td>
+                      <td class="py-3 px-3 font-mono">120 gsm</td>
+                      <td class="py-3 pl-3">Poster, selebaran, ilustrasi</td>
+                    </tr>
+                    <tr>
+                      <td class="py-3 pr-3 font-medium text-ink">Concorde</td>
+                      <td class="py-3 px-3 font-mono">220 gsm</td>
+                      <td class="py-3 pl-3">Sampul zine, kartu pos</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="text-xs text-muted mt-4">
+                Kertas berlapis kilap (art paper) tidak digunakan karena tinta kedelai membutuhkan pori kertas terbuka agar kering sempurna.
+              </p>
+            </div>
+
+            <div class="bg-elevated border border-rule rounded-sharp p-6">
+              <h3 class="text-base font-bold text-ink mb-3">Jadwal antrean mesin minggu ini</h3>
+              <ul class="space-y-3 text-sm">
+                <li class="flex items-center justify-between gap-2 pb-3 border-b border-rule">
+                  <span class="text-ink font-medium">Senin – Rabu</span>
+                  <span class="px-2.5 py-1 rounded-control text-xs font-medium bg-status-ok-bg text-status-ok-text">Slot tersedia</span>
+                </li>
+                <li class="flex items-center justify-between gap-2 pb-3 border-b border-rule">
+                  <span class="text-ink font-medium">Kamis – Jumat</span>
+                  <span class="px-2.5 py-1 rounded-control text-xs font-medium bg-status-ok-bg text-status-ok-text">Slot tersedia</span>
+                </li>
+                <li class="flex items-center justify-between gap-2">
+                  <span class="text-ink font-medium">Sabtu</span>
+                  <span class="font-mono text-xs text-muted">Khusus pengambilan cetak</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: KATALOG DRUM TINTA AKTIF (FILTER + PENCARIAN + CONTAINER QUERIES + EMPTY STATE) -->
+    <section id="katalog-tinta" class="py-12 sm:py-16 lg:py-24 border-b border-rule">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+          <div class="max-w-[60ch]">
+            <h2 class="fluid-h2 font-bold text-ink">Katalog 6 drum tinta aktif</h2>
+            <p class="text-muted mt-3">
+              Semua tinta berbahan dasar minyak kedelai bersifat semi-transparan sehingga menghasilkan warna ketiga saat ditumpuk. Pilih tinta mana pun untuk langsung dicoba di Meja Uji Overprint.
+            </p>
+          </div>
+
+          <!-- Kontrol Target Lapisan Uji -->
+          <div class="flex items-center gap-3 bg-surface border border-rule px-4 py-2 rounded-control shrink-0">
+            <label for="target-lapisan" class="text-sm font-medium text-ink">Pasang uji ke:</label>
+            <select id="target-lapisan" class="min-h-[44px] bg-elevated border border-rule rounded-control px-3 text-base sm:text-sm text-ink">
+              <option value="1">Lapisan 1</option>
+              <option value="2">Lapisan 2</option>
+              <option value="3">Lapisan 3</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Bar Filter (Hick's Law: 4 Pilihan) & Pencarian -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-8">
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Saring kategori drum tinta">
+            <button type="button" data-filter="semua" aria-pressed="true" class="filter-ink-btn min-h-[48px] px-4 py-2 text-sm font-semibold border-2 border-rule-strong bg-surface text-ink rounded-control">
+              Semua (6)
+            </button>
+            <button type="button" data-filter="dasar" aria-pressed="false" class="filter-ink-btn min-h-[48px] px-4 py-2 text-sm font-medium border border-rule bg-elevated text-ink rounded-control interactive-surface">
+              Dasar
+            </button>
+            <button type="button" data-filter="cerah" aria-pressed="false" class="filter-ink-btn min-h-[48px] px-4 py-2 text-sm font-medium border border-rule bg-elevated text-ink rounded-control interactive-surface">
+              Cerah
+            </button>
+            <button type="button" data-filter="khusus" aria-pressed="false" class="filter-ink-btn min-h-[48px] px-4 py-2 text-sm font-medium border border-rule bg-elevated text-ink rounded-control interactive-surface">
+              Khusus
+            </button>
+          </div>
+
+          <div class="relative w-full sm:w-72">
+            <label for="cari-tinta" class="sr-only">Cari nama atau kode tinta</label>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              id="cari-tinta"
+              type="search"
+              placeholder="Cari nama atau kode tinta..."
+              class="w-full min-h-[48px] pl-10 pr-4 py-2 text-base bg-elevated border border-rule text-ink rounded-control placeholder:text-muted"
+            >
+          </div>
+        </div>
+
+        <!-- Daftar Kartu Tinta (Menggunakan @container) -->
+        <div id="grid-tinta" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" aria-live="polite">
+          <!-- Diisi oleh JS dari data terstruktur agar pencarian & filter sinkron -->
+        </div>
+
+        <!-- Empty State Aksesibel & Solutif -->
+        <div id="empty-tinta" class="hidden bg-surface border border-rule rounded-sharp p-8 text-center">
+          <p class="font-semibold text-ink text-lg">Tidak ada drum tinta yang cocok.</p>
+          <p class="text-muted text-sm mt-2 max-w-md mx-auto">
+            Coba gunakan nama warna lain seperti “biru”, “kuning”, atau reset saringan untuk melihat seluruh stok drum aktif.
+          </p>
+          <button
+            type="button"
+            id="btn-reset-filter"
+            class="mt-6 min-h-[48px] px-6 py-3 bg-elevated border border-rule-strong text-ink font-medium rounded-control interactive-surface"
+          >
+            Tampilkan semua tinta
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: FORMULIR PERMINTAAN CETAK (VALIDASI SPESIFIK, LOADING, PEAK-END SUCCESS & UNDO) -->
+    <section id="pesan-cetak" class="py-12 sm:py-16 lg:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+
+          <!-- Kolom Kiri (5 Kolom): Alur 3 Langkah Berurutan -->
+          <div class="lg:col-span-5 flex flex-col gap-6">
+            <div>
+              <h2 class="fluid-h2 font-bold text-ink">Ajukan permintaan cetak</h2>
+              <p class="text-muted mt-3">
+                Kirim rincian pesanan Anda terlebih dahulu. Tim studio akan memeriksa kesiapan pemisahan warna dan mengirim tautan unggah berkas PDF dalam waktu maksimal 1 hari kerja.
+              </p>
+            </div>
+
+            <ol class="space-y-6 pt-4 border-t border-rule">
+              <li class="flex gap-4">
+                <span class="font-mono font-bold text-sm w-8 h-8 shrink-0 inline-flex items-center justify-center bg-surface border border-rule-strong text-ink rounded-sharp">01</span>
+                <div>
+                  <h3 class="font-semibold text-ink">Kirim spesifikasi cetak</h3>
+                  <p class="text-sm text-muted mt-1">Tentukan ukuran, jumlah warna, jenis kertas, dan jumlah lembar lewat kalkulator atau formulir di samping.</p>
+                </div>
+              </li>
+              <li class="flex gap-4">
+                <span class="font-mono font-bold text-sm w-8 h-8 shrink-0 inline-flex items-center justify-center bg-surface border border-rule-strong text-ink rounded-sharp">02</span>
+                <div>
+                  <h3 class="font-semibold text-ink">Pemeriksaan berkas PDF hitam-putih</h3>
+                  <p class="text-sm text-muted mt-1">Setiap warna dipisahkan menjadi satu halaman PDF skala abu-abu dengan margin aman 5 mm.</p>
+                </div>
+              </li>
+              <li class="flex gap-4">
+                <span class="font-mono font-bold text-sm w-8 h-8 shrink-0 inline-flex items-center justify-center bg-surface border border-rule-strong text-ink rounded-sharp">03</span>
+                <div>
+                  <h3 class="font-semibold text-ink">Cetak dan pengambilan</h3>
+                  <p class="text-sm text-muted mt-1">Hasil cetak dikeringkan semalaman agar tinta tidak berpindah, lalu siap diambil di studio atau dikirim kurir.</p>
+                </div>
+              </li>
+            </ol>
+
+            <div class="bg-surface border border-rule p-4 rounded-sharp text-sm text-muted">
+              <p class="font-semibold text-ink">Lokasi lokakarya (simulasi)</p>
+              <p class="mt-1">Jl. Mangkubumi No. 48B, Gowongan, Jetis, Yogyakarta 55233</p>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan (7 Kolom): Formulir Validasi + Status Loading + Status Sukses -->
+          <div class="lg:col-span-7 bg-elevated border border-rule rounded-sharp p-6 sm:p-8">
+
+            <!-- Formulir Utama -->
+            <form id="form-pesanan" novalidate class="space-y-6">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <!-- Nama Pemesan -->
+                <div>
+                  <label for="f-nama" class="block text-sm font-semibold text-ink mb-2">Nama lengkap</label>
+                  <input
+                    id="f-nama"
+                    name="nama"
+                    type="text"
+                    autocomplete="name"
+                    required
+                    aria-describedby="err-nama"
+                    placeholder="Contoh: Raka Pratama"
+                    class="w-full min-h-[48px] px-4 py-2 text-base bg-canvas border border-rule text-ink rounded-control"
+                  >
+                  <p id="err-nama" class="hidden mt-2 text-sm text-status-err-text flex items-start gap-1.5" role="alert"></p>
+                </div>
+
+                <!-- Nomor WhatsApp (Postel's Law: menerima spasi/tanda hubung) -->
+                <div>
+                  <label for="f-wa" class="block text-sm font-semibold text-ink mb-2">Nomor WhatsApp</label>
+                  <input
+                    id="f-wa"
+                    name="wa"
+                    type="tel"
+                    inputmode="tel"
+                    autocomplete="tel"
+                    required
+                    aria-describedby="hint-wa err-wa"
+                    placeholder="0812-3456-7890"
+                    class="w-full min-h-[48px] px-4 py-2 text-base font-mono bg-canvas border border-rule text-ink rounded-control"
+                  >
+                  <p id="hint-wa" class="mt-1 text-xs text-muted">Boleh ditulis dengan spasi atau tanda hubung, sistem akan merapikannya.</p>
+                  <p id="err-wa" class="hidden mt-2 text-sm text-status-err-text flex items-start gap-1.5" role="alert"></p>
+                </div>
+              </div>
+
+              <!-- Alamat Surel -->
+              <div>
+                <label for="f-email" class="block text-sm font-semibold text-ink mb-2">Alamat surel</label>
+                <input
+                  id="f-email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  required
+                  aria-describedby="err-email"
+                  placeholder="nama@domain.id"
+                  class="w-full min-h-[48px] px-4 py-2 text-base bg-canvas border border-rule text-ink rounded-control"
+                >
+                <p id="err-email" class="hidden mt-2 text-sm text-status-err-text flex items-start gap-1.5" role="alert"></p>
+              </div>
+
+              <!-- Ringkasan Spesifikasi (Terisi otomatis dari kalkulator) -->
+              <div>
+                <label for="f-spesifikasi" class="block text-sm font-semibold text-ink mb-2">Ringkasan spesifikasi cetak</label>
+                <input
+                  id="f-spesifikasi"
+                  name="spesifikasi"
+                  type="text"
+                  required
+                  aria-describedby="err-spesifikasi"
+                  value="A4, 2 warna, Munken Lynx 120 gsm, 100 lembar (Estimasi Rp290.000)"
+                  class="w-full min-h-[48px] px-4 py-2 text-base font-mono bg-surface border border-rule text-ink rounded-control"
+                >
+                <p id="err-spesifikasi" class="hidden mt-2 text-sm text-status-err-text flex items-start gap-1.5" role="alert"></p>
+              </div>
+
+              <!-- Catatan Proyek (Opsional) -->
+              <div>
+                <label for="f-catatan" class="block text-sm font-semibold text-ink mb-2">Catatan tambahan <span class="font-normal text-muted">(opsional)</span></label>
+                <textarea
+                  id="f-catatan"
+                  name="catatan"
+                  rows="3"
+                  placeholder="Misalnya: rencana warna biru kobalt dan merah karmin, atau butuh potong pinggir."
+                  class="w-full p-4 text-base bg-canvas border border-rule text-ink rounded-control resize-y"
+                ></textarea>
+              </div>
+
+              <!-- Tombol Kirim dengan Status Loading -->
+              <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <p class="text-xs text-muted">Simulasi lokal — tidak ada data yang dikirim ke server luar.</p>
+                <button
+                  type="submit"
+                  id="btn-kirim-pesanan"
+                  class="min-h-[48px] px-6 py-3 bg-accent text-accent-on font-semibold rounded-control inline-flex items-center justify-center gap-2 interactive-accent active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  <svg id="spinner-kirim" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="hidden animate-spin" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                  </svg>
+                  <span id="label-kirim">Ajukan permintaan cetak</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Status Loading Skeleton saat memproses -->
+            <div id="state-loading-pesanan" class="hidden space-y-4 py-4" aria-busy="true" aria-label="Sedang memproses permintaan cetak">
+              <div class="h-6 w-48 bg-surface rounded-sharp skeleton-bar"></div>
+              <div class="h-24 w-full bg-surface rounded-sharp skeleton-bar"></div>
+              <div class="h-12 w-40 bg-surface rounded-control skeleton-bar"></div>
+            </div>
+
+            <!-- Peak-End Success State + Konfirmasi Aksi Destruktif (Batalkan) -->
+            <div id="state-sukses-pesanan" class="hidden space-y-6" tabindex="-1">
+              <div class="p-4 rounded-control bg-status-ok-bg text-status-ok-text flex items-start gap-3">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5" aria-hidden="true">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+                <div>
+                  <h3 class="font-bold text-base">Permintaan cetak tercatat</h3>
+                  <p class="text-sm mt-1">Simpan kode referensi berikut untuk melampirkan berkas PDF saat dihubungi studio.</p>
+                </div>
+              </div>
+
+              <div class="bg-surface border border-rule p-5 rounded-sharp space-y-3 text-sm">
+                <div class="flex items-center justify-between gap-2 pb-3 border-b border-rule">
+                  <span class="text-muted">Kode referensi</span>
+                  <span id="sukses-kode" class="font-mono font-bold text-base text-ink">TT-2026-000</span>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:justify-between gap-1">
+                  <span class="text-muted">Pemesan</span>
+                  <span id="sukses-nama" class="font-medium text-ink"></span>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:justify-between gap-1">
+                  <span class="text-muted">WhatsApp</span>
+                  <span id="sukses-wa" class="font-mono text-ink"></span>
+                </div>
+                <div class="flex flex-col gap-1 pt-2 border-t border-rule">
+                  <span class="text-muted">Spesifikasi</span>
+                  <span id="sukses-spek" class="font-mono text-ink"></span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  id="btn-salin-ringkasan"
+                  class="min-h-[48px] px-5 py-2.5 bg-accent text-accent-on font-semibold rounded-control inline-flex items-center gap-2 interactive-accent"
+                >
+                  <span>Salin ringkasan</span>
+                </button>
+                <button
+                  type="button"
+                  id="btn-pesan-baru"
+                  class="min-h-[48px] px-5 py-2.5 border border-rule-strong bg-elevated text-ink font-medium rounded-control interactive-surface"
+                >
+                  Buat pesanan baru
+                </button>
+                <button
+                  type="button"
+                  id="btn-minta-batal"
+                  class="min-h-[48px] px-4 py-2.5 text-status-err-text font-medium rounded-control interactive-surface"
+                >
+                  Batalkan pesanan
+                </button>
+              </div>
+
+              <!-- Konfirmasi Aksi Destruktif (Nielsen Heuristic) -->
+              <div id="konfirmasi-batal" class="hidden p-4 border border-status-err-text bg-status-err-bg text-status-err-text rounded-control space-y-3">
+                <p class="text-sm font-medium">Yakin ingin membatalkan permintaan cetak ini? Data ringkasan akan dihapus dari halaman.</p>
+                <div class="flex flex-wrap gap-3">
+                  <button type="button" id="btn-konfirm-ya" class="min-h-[44px] px-4 py-2 bg-status-err-text text-white text-sm font-semibold rounded-control">
+                    Ya, batalkan pesanan
+                  </button>
+                  <button type="button" id="btn-konfirm-tidak" class="min-h-[44px] px-4 py-2 bg-elevated text-ink border border-rule text-sm font-medium rounded-control">
+                    Kembali
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer dengan Penandaan Data Simulasi yang Jujur -->
+  <footer class="border-t border-rule bg-surface py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between gap-6 text-sm text-muted">
+      <div class="max-w-[60ch]">
+        <p class="font-bold text-ink text-base">Tinta Tugu — Studio Cetak Risograph</p>
+        <p class="mt-2">
+          Catatan keterbukaan data: Nama studio Tinta Tugu, alamat lokakarya, jadwal antrean mesin, dan tarif estimasi pada halaman ini merupakan data contoh simulasi untuk pratinjau antarmuka.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-start gap-6 shrink-0">
+        <a href="#uji-tinta" class="min-h-[44px] inline-flex items-center text-ink hover:underline">Meja uji</a>
+        <a href="#kalkulator" class="min-h-[44px] inline-flex items-center text-ink hover:underline">Kalkulator</a>
+        <a href="#katalog-tinta" class="min-h-[44px] inline-flex items-center text-ink hover:underline">Drum tinta</a>
+        <a href="#pesan-cetak" class="min-h-[44px] inline-flex items-center text-ink hover:underline">Pesan cetak</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Navigasi Bawah Ponsel di Zona Jempol (Fitts's Law & Mobile-First) -->
+  <nav aria-label="Navigasi cepat ponsel" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-elevated/95 backdrop-blur-sm border-t border-rule safe-bottom">
+    <ul class="grid grid-cols-4 text-xs font-medium text-ink">
+      <li>
+        <a href="#uji-tinta" class="min-h-[56px] flex flex-col items-center justify-center gap-1 px-1">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="9.5" cy="9.5" r="2.5"/>
+            <path d="M21 15l-5-5L5 21"/>
+          </svg>
+          <span>Uji tinta</span>
+        </a>
+      </li>
+      <li>
+        <a href="#kalkulator" class="min-h-[56px] flex flex-col items-center justify-center gap-1 px-1">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <rect x="4" y="2" width="16" height="20" rx="2"/>
+            <line x1="8" y1="6" x2="16" y2="6"/>
+            <line x1="8" y1="12" x2="10" y2="12"/>
+            <line x1="14" y1="12" x2="16" y2="12"/>
+            <line x1="8" y1="16" x2="16" y2="16"/>
+          </svg>
+          <span>Hitung</span>
+        </a>
+      </li>
+      <li>
+        <a href="#katalog-tinta" class="min-h-[56px] flex flex-col items-center justify-center gap-1 px-1">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <span>Drum</span>
+        </a>
+      </li>
+      <li>
+        <a href="#pesan-cetak" class="min-h-[56px] flex flex-col items-center justify-center gap-1 px-1 text-accent font-semibold">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M22 2L11 13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+          <span>Pesan</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Native <dialog>: Bottom Sheet di Ponsel, Modal di Desktop -->
+  <dialog id="dialog-panduan" aria-labelledby="judul-panduan" class="tugu-dialog bg-elevated text-ink border border-rule-strong rounded-overlay p-0 w-[calc(100%-2rem)] max-w-lg">
+    <div class="p-6 border-b border-rule flex items-center justify-between gap-4">
+      <h2 id="judul-panduan" class="text-lg font-bold text-ink">Panduan persiapan berkas cetak</h2>
+      <button type="button" id="btn-tutup-panduan" aria-label="Tutup panduan" class="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-control border border-rule text-ink interactive-surface">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="p-6 space-y-4 text-sm text-muted">
+      <p class="text-ink">Agar hasil registrasi tajam dan tinta kering merata, siapkan berkas dengan ketentuan berikut:</p>
+      <ul class="space-y-3 list-disc pl-5">
+        <li><strong class="text-ink">Format PDF skala abu-abu:</strong> Pisahkan setiap warna tinta ke dalam berkas atau halaman PDF hitam-putih tersendiri (300 DPI).</li>
+        <li><strong class="text-ink">Margin aman 5 mm:</strong> Mesin Risograph memerlukan tepi kosong 5 mm di keempat sisi karena sistem penjepit kertas.</li>
+        <li><strong class="text-ink">Hindari blok tinta 100% penuh:</strong> Gunakan kepekatan 75%–85% pada bidang luas agar rol pengumpan tidak meninggalkan bekas gores.</li>
+        <li><strong class="text-ink">Toleransi registrasi ±1 mm:</strong> Sedikit pergeseran antarwarna adalah karakter alami cetak stensil Risograph.</li>
+      </ul>
+    </div>
+    <div class="p-6 pt-0 flex justify-end">
+      <button type="button" id="btn-ok-panduan" class="min-h-[48px] px-6 py-2.5 bg-accent text-accent-on font-semibold rounded-control interactive-accent">
+        Mengerti
+      </button>
+    </div>
+  </dialog>
+
+  <!-- Kontainer Toast Status Dinamis (aria-live) -->
+  <div id="toast-region" aria-live="polite" aria-atomic="true" class="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- JavaScript Murni: HANYA untuk logika interaksi nyata -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------------
+       * 1. DATA KATALOG DRUM TINTA & TARIF SIMULASI
+       * ------------------------------------------------------------------ */
+      var INK_CATALOG = [
+        { id: 'kobalt', nama: 'Biru kobalt', kode: 'R-BLUE-01', hex: '#1446A0', kategori: 'dasar', karakter: 'Tajam untuk teks panjang dan garis konstruksi.' },
+        { id: 'kenari', nama: 'Kuning kenari', kode: 'R-YEL-02', hex: '#EAB308', kategori: 'dasar', karakter: 'Cerah saat berdiri sendiri; berubah hijau jika ditumpuk biru.' },
+        { id: 'karmin', nama: 'Merah karmin', kode: 'R-RED-03', hex: '#D62839', kategori: 'dasar', karakter: 'Kuat untuk aksen judul poster dan ilustrasi kontras.' },
+        { id: 'pinus', nama: 'Hijau pinus', kode: 'R-GRN-04', hex: '#15803D', kategori: 'khusus', karakter: 'Nuansa botani pekat yang tenang di atas kertas gading.' },
+        { id: 'labu', nama: 'Jingga labu', kode: 'R-ORG-05', hex: '#EA580C', kategori: 'cerah', karakter: 'Sangat hidup untuk sampul zine dan terbitan acara musik.' },
+        { id: 'jelaga', nama: 'Hitam jelaga', kode: 'R-BLK-06', hex: '#18181B', kategori: 'khusus', karakter: 'Hitam matte lembut berbahan kedelai untuk tipografi buku.' }
+      ];
+
+      var PAPER_RATES = {
+        bookpaper: { nama: 'Bookpaper 90 gsm', hargaA4: 450, hargaA3: 900 },
+        munken: { nama: 'Munken Lynx 120 gsm', hargaA4: 900, hargaA3: 1800 },
+        concorde: { nama: 'Concorde 220 gsm', hargaA4: 1500, hargaA3: 3000 }
+      };
+
+      /* ------------------------------------------------------------------
+       * 2. UTILITAS TOAST (ARIA-LIVE) & FORMAT RUPIAH
+       * ------------------------------------------------------------------ */
+      var toastRegion = document.getElementById('toast-region');
+
+      function showToast(pesan, aksiLabel, aksiFn) {
+        var item = document.createElement('div');
+        item.className = 'toast-item toast-enter pointer-events-auto bg-elevated border-2 border-rule-strong text-ink px-4 py-3 rounded-overlay shadow-lg flex items-center justify-between gap-3 text-sm';
+        item.setAttribute('role', 'status');
+
+        var teks = document.createElement('span');
+        teks.textContent = pesan;
+        item.appendChild(teks);
+
+        if (aksiLabel && typeof aksiFn === 'function') {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'shrink-0 font-semibold text-accent underline underline-offset-2 min-h-[44px] px-2';
+          btn.textContent = aksiLabel;
+          btn.addEventListener('click', function () {
+            aksiFn();
+            item.remove();
+          });
+          item.appendChild(btn);
+        }
+
+        toastRegion.appendChild(item);
+        requestAnimationFrame(function () {
+          item.classList.remove('toast-enter');
+        });
+
+        setTimeout(function () {
+          item.classList.add('toast-enter');
+          setTimeout(function () {
+            if (item.parentNode) item.remove();
+          }, 200);
+        }, 4000);
+      }
+
+      function formatRupiah(angka) {
+        return 'Rp' + Math.round(angka).toLocaleString('id-ID');
+      }
+
+      /* ------------------------------------------------------------------
+       * 3. MODE TERANG / GELAP (TRY/CATCH LOCALSTORAGE)
+       * ------------------------------------------------------------------ */
+      var btnTema = document.getElementById('btn-tema');
+      var ikonMatahari = document.getElementById('ikon-matahari');
+      var ikonBulan = document.getElementById('ikon-bulan');
+
+      function syncThemeUI() {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        btnTema.setAttribute('aria-pressed', String(isDark));
+        ikonMatahari.classList.toggle('hidden', !isDark);
+        ikonBulan.classList.toggle('hidden', isDark);
+      }
+
+      syncThemeUI();
+
+      btnTema.addEventListener('click', function () {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        var next = isDark ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        syncThemeUI();
+        try {
+          localStorage.setItem('tinta-tugu-theme', next);
+        } catch (e) {
+          // Abaikan bila penyimpanan lokal tidak tersedia
+        }
+        showToast(next === 'dark' ? 'Mode gelap diaktifkan.' : 'Mode terang diaktifkan.');
+      });
+
+      /* ------------------------------------------------------------------
+       * 4. MEJA UJI OVERPRINT (SATU MOMEN YANG DIINGAT)
+       * ------------------------------------------------------------------ */
+      var kanvasCetak = document.getElementById('kanvas-cetak');
+      var sliderRegistrasi = document.getElementById('slider-registrasi');
+      var nilaiRegistrasi = document.getElementById('nilai-registrasi');
+      var btnCetakUlang = document.getElementById('btn-cetak-ulang');
+
+      function replayPrintAnimation() {
+        kanvasCetak.classList.remove('is-printing');
+        void kanvasCetak.offsetWidth; // Reflow tunggal untuk mengulang keyframes CSS
+        kanvasCetak.classList.add('is-printing');
+      }
+
+      btnCetakUlang.addEventListener('click', function () {
+        replayPrintAnimation();
+        showToast('Tiga lapisan drum dicetak ulang ke lembar uji.');
+      });
+
+      sliderRegistrasi.addEventListener('input', function () {
+        var px = Number(sliderRegistrasi.value);
+        document.documentElement.style.setProperty('--reg-shift', px + 'px');
+        var mm = (px * 0.25).toFixed(1).replace('.', ',');
+        nilaiRegistrasi.textContent = mm + ' mm';
+      });
+
+      document.querySelectorAll('[data-layer-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var num = btn.getAttribute('data-layer-toggle');
+          var layer = document.getElementById('layer-' + num);
+          var aktif = btn.getAttribute('aria-pressed') === 'true';
+          var nextState = !aktif;
+
+          btn.setAttribute('aria-pressed', String(nextState));
+          layer.setAttribute('data-active', String(nextState));
+          btn.classList.toggle('border-2', nextState);
+          btn.classList.toggle('border-rule-strong', nextState);
+          btn.classList.toggle('border', !nextState);
+          btn.classList.toggle('border-rule', !nextState);
+          btn.classList.toggle('opacity-55', !nextState);
+        });
+      });
+
+      function pasangTintaKeMeja(ink, slot) {
+        document.documentElement.style.setProperty('--ink-' + slot, ink.hex);
+        var dot = document.getElementById('dot-layer-' + slot);
+        var label = document.getElementById('label-layer-' + slot);
+        var btn = document.querySelector('[data-layer-toggle="' + slot + '"]');
+        var layer = document.getElementById('layer-' + slot);
+
+        if (dot) dot.style.backgroundColor = ink.hex;
+        if (label) label.textContent = slot + '. ' + ink.nama;
+        if (btn && btn.getAttribute('aria-pressed') === 'false') {
+          btn.click();
+        } else if (layer) {
+          layer.setAttribute('data-active', 'true');
+        }
+        replayPrintAnimation();
+        showToast(ink.nama + ' dipasang ke Lapisan ' + slot + '.', 'Lihat meja uji', function () {
+          document.getElementById('uji-tinta').scrollIntoView({ behavior: 'smooth' });
+        });
+      }
+
+      /* ------------------------------------------------------------------
+       * 5. KALKULATOR ESTIMASI CETAK
+       * ------------------------------------------------------------------ */
+      var calcState = { size: 'A4', colors: 2, paper: 'munken', qty: 100 };
+      var pilihKertas = document.getElementById('pilih-kertas');
+      var inputJumlah = document.getElementById('input-jumlah');
+      var sliderJumlah = document.getElementById('slider-jumlah');
+      var outMaster = document.getElementById('out-master');
+      var outSatuan = document.getElementById('out-satuan');
+      var outTotal = document.getElementById('out-total');
+      var outDurasi = document.getElementById('out-durasi');
+      var formSpesifikasi = document.getElementById('f-spesifikasi');
+
+      function hitungEstimasi() {
+        var masterPerWarna = calcState.size === 'A3' ? 45000 : 30000;
+        var biayaMaster = masterPerWarna * calcState.colors;
+        var cetakPerWarnaPerLembar = calcState.size === 'A3' ? 950 : 650;
+        var tarifKertas = PAPER_RATES[calcState.paper];
+        var hargaKertas = calcState.size === 'A3' ? tarifKertas.hargaA3 : tarifKertas.hargaA4;
+
+        var total = biayaMaster + (calcState.qty * (hargaKertas + (cetakPerWarnaPerLembar * calcState.colors)));
+        var satuan = total / calcState.qty;
+        var hari = calcState.qty > 300 || calcState.colors === 3 ? 4 : 3;
+
+        outMaster.textContent = formatRupiah(biayaMaster);
+        outSatuan.textContent = formatRupiah(satuan);
+        outTotal.textContent = formatRupiah(total);
+        outDurasi.innerHTML = 'Perkiraan selesai: <strong class="text-ink font-semibold">' + hari + ' hari kerja</strong> setelah berkas disetujui.';
+
+        return {
+          ringkas: calcState.size + ', ' + calcState.colors + ' warna, ' + tarifKertas.nama + ', ' + calcState.qty + ' lembar (Estimasi ' + formatRupiah(total) + ')'
+        };
+      }
+
+      function updateGroupStyle(buttons, activeAttr, activeVal) {
+        buttons.forEach(function (b) {
+          var isAct = b.getAttribute(activeAttr) === String(activeVal);
+          b.setAttribute('aria-pressed', String(isAct));
+          b.className = b.className.split(' ')[0] + ' min-h-[48px] px-3 py-2 text-sm rounded-control ' +
+            (isAct
+              ? 'font-semibold border-2 border-rule-strong bg-surface text-ink'
+              : 'font-medium border border-rule bg-elevated text-ink interactive-surface');
+        });
+      }
+
+      var sizeBtns = document.querySelectorAll('.calc-size-btn');
+      sizeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          calcState.size = btn.getAttribute('data-calc-size');
+          updateGroupStyle(sizeBtns, 'data-calc-size', calcState.size);
+          hitungEstimasi();
+        });
+      });
+
+      var colorBtns = document.querySelectorAll('.calc-color-btn');
+      colorBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          calcState.colors = Number(btn.getAttribute('data-calc-colors'));
+          updateGroupStyle(colorBtns, 'data-calc-colors', calcState.colors);
+          hitungEstimasi();
+        });
+      });
+
+      pilihKertas.addEventListener('change', function () {
+        calcState.paper = pilihKertas.value;
+        hitungEstimasi();
+      });
+
+      function setQty(val) {
+        var clamped = Math.max(25, Math.min(500, Number(val) || 25));
+        calcState.qty = clamped;
+        inputJumlah.value = clamped;
+        sliderJumlah.value = clamped;
+        hitungEstimasi();
+      }
+
+      sliderJumlah.addEventListener('input', function () { setQty(sliderJumlah.value); });
+      inputJumlah.addEventListener('change', function () { setQty(inputJumlah.value); });
+
+      document.getElementById('btn-terapkan-kalkulator').addEventListener('click', function () {
+        var hasil = hitungEstimasi();
+        formSpesifikasi.value = hasil.ringkas;
+        document.getElementById('pesan-cetak').scrollIntoView({ behavior: 'smooth' });
+        setTimeout(function () { document.getElementById('f-nama').focus(); }, 300);
+        showToast('Spesifikasi kalkulator disalin ke formulir pesanan.');
+      });
+
+      hitungEstimasi();
+
+      /* ------------------------------------------------------------------
+       * 6. KATALOG DRUM TINTA (FILTER + PENCARIAN + EMPTY STATE)
+       * ------------------------------------------------------------------ */
+      var gridTinta = document.getElementById('grid-tinta');
+      var emptyTinta = document.getElementById('empty-tinta');
+      var cariTinta = document.getElementById('cari-tinta');
+      var targetLapisan = document.getElementById('target-lapisan');
+      var activeFilter = 'semua';
+
+      function renderKatalog() {
+        var q = cariTinta.value.trim().toLowerCase();
+        var filtered = INK_CATALOG.filter(function (ink) {
+          var matchKat = activeFilter === 'semua' || ink.kategori === activeFilter;
+          var matchQ = !q || ink.nama.toLowerCase().indexOf(q) !== -1 || ink.kode.toLowerCase().indexOf(q) !== -1 || ink.karakter.toLowerCase().indexOf(q) !== -1;
+          return matchKat && matchQ;
+        });
+
+        gridTinta.innerHTML = '';
+
+        if (filtered.length === 0) {
+          gridTinta.classList.add('hidden');
+          emptyTinta.classList.remove('hidden');
+          return;
+        }
+
+        gridTinta.classList.remove('hidden');
+        emptyTinta.classList.add('hidden');
+
+        filtered.forEach(function (ink) {
+          var wrap = document.createElement('article');
+          wrap.className = 'ink-card-wrap bg-elevated border border-rule rounded-sharp overflow-hidden';
+
+          wrap.innerHTML =
+            '<div class="ink-card-inner h-full flex flex-col">' +
+              '<div class="ink-swatch-box h-24 w-full shrink-0 border-b border-rule" style="background-color: ' + ink.hex + ';" aria-hidden="true"></div>' +
+              '<div class="p-5 flex flex-col justify-between gap-4 flex-1">' +
+                '<div>' +
+                  '<div class="flex items-baseline justify-between gap-2">' +
+                    '<h3 class="font-bold text-ink text-base">' + ink.nama + '</h3>' +
+                    '<span class="font-mono text-xs text-muted">' + ink.kode + '</span>' +
+                  '</div>' +
+                  '<p class="text-sm text-muted mt-2">' + ink.karakter + '</p>' +
+                '</div>' +
+                '<button type="button" data-uji-ink="' + ink.id + '" class="min-h-[48px] w-full px-4 py-2 text-sm font-medium border border-rule-strong bg-surface text-ink rounded-control interactive-border active:scale-[0.98]">' +
+                  'Pasang ke meja uji' +
+                '</button>' +
+              '</div>' +
+            '</div>';
+
+          gridTinta.appendChild(wrap);
+        });
+
+        gridTinta.querySelectorAll('[data-uji-ink]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-uji-ink');
+            var ink = INK_CATALOG.find(function (x) { return x.id === id; });
+            if (ink) pasangTintaKeMeja(ink, targetLapisan.value);
+          });
+        });
+      }
+
+      var filterBtns = document.querySelectorAll('.filter-ink-btn');
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = btn.getAttribute('data-filter');
+          updateGroupStyle(filterBtns, 'data-filter', activeFilter);
+          renderKatalog();
+        });
+      });
+
+      cariTinta.addEventListener('input', renderKatalog);
+
+      document.getElementById('btn-reset-filter').addEventListener('click', function () {
+        cariTinta.value = '';
+        activeFilter = 'semua';
+        updateGroupStyle(filterBtns, 'data-filter', 'semua');
+        renderKatalog();
+        cariTinta.focus();
+      });
+
+      renderKatalog();
+
+      /* ------------------------------------------------------------------
+       * 7. VALIDASI FORMULIR, LOADING, SUKSES, CLIPBOARD & BATALKAN
+       * ------------------------------------------------------------------ */
+      var formPesanan = document.getElementById('form-pesanan');
+      var stateLoading = document.getElementById('state-loading-pesanan');
+      var stateSukses = document.getElementById('state-sukses-pesanan');
+      var konfirmasiBatal = document.getElementById('konfirmasi-batal');
+      var lastOrderSummary = '';
+
+      function setFieldError(inputId, errId, pesan) {
+        var input = document.getElementById(inputId);
+        var err = document.getElementById(errId);
+        if (pesan) {
+          input.setAttribute('aria-invalid', 'true');
+          input.classList.add('border-status-err-text');
+          err.textContent = pesan;
+          err.classList.remove('hidden');
+        } else {
+          input.removeAttribute('aria-invalid');
+          input.classList.remove('border-status-err-text');
+          err.textContent = '';
+          err.classList.add('hidden');
+        }
+      }
+
+      function bersihkanNomor(raw) {
+        return raw.replace(/[\s\-()]/g, '');
+      }
+
+      formPesanan.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var nama = document.getElementById('f-nama').value.trim();
+        var waRaw = document.getElementById('f-wa').value.trim();
+        var waClean = bersihkanNomor(waRaw);
+        var email = document.getElementById('f-email').value.trim();
+        var spek = formSpesifikasi.value.trim();
+
+        var firstInvalid = null;
+
+        if (nama.length < 2) {
+          setFieldError('f-nama', 'err-nama', 'Masukkan nama lengkap minimal 2 huruf.');
+          firstInvalid = firstInvalid || document.getElementById('f-nama');
+        } else {
+          setFieldError('f-nama', 'err-nama', '');
+        }
+
+        if (!/^(\+62|62|0)8[0-9]{7,12}$/.test(waClean)) {
+          setFieldError('f-wa', 'err-wa', 'Masukkan nomor WhatsApp Indonesia yang valid, misalnya 081234567890.');
+          firstInvalid = firstInvalid || document.getElementById('f-wa');
+        } else {
+          setFieldError('f-wa', 'err-wa', '');
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setFieldError('f-email', 'err-email', 'Periksa format alamat surel, contohnya nama@domain.id.');
+          firstInvalid = firstInvalid || document.getElementById('f-email');
+        } else {
+          setFieldError('f-email', 'err-email', '');
+        }
+
+        if (spek.length < 5) {
+          setFieldError('f-spesifikasi', 'err-spesifikasi', 'Isi ringkasan ukuran dan jumlah cetak atau gunakan tombol dari kalkulator.');
+          firstInvalid = firstInvalid || formSpesifikasi;
+        } else {
+          setFieldError('f-spesifikasi', 'err-spesifikasi', '');
+        }
+
+        if (firstInvalid) {
+          firstInvalid.focus();
+          return;
+        }
+
+        // Tampilkan status loading (Doherty Threshold)
+        formPesanan.classList.add('hidden');
+        stateLoading.classList.remove('hidden');
+
+        setTimeout(function () {
+          var kode = 'TT-2026-' + String(Math.floor(100 + Math.random() * 900));
+          document.getElementById('sukses-kode').textContent = kode;
+          document.getElementById('sukses-nama').textContent = nama;
+          document.getElementById('sukses-wa').textContent = waClean;
+          document.getElementById('sukses-spek').textContent = spek;
+
+          lastOrderSummary = 'Kode: ' + kode + ' | Pemesan: ' + nama + ' (' + waClean + ') | Spesifikasi: ' + spek;
+
+          stateLoading.classList.add('hidden');
+          konfirmasiBatal.classList.add('hidden');
+          stateSukses.classList.remove('hidden');
+          stateSukses.focus();
+          showToast('Permintaan cetak ' + kode + ' berhasil dicatat.');
+        }, 650);
+      });
+
+      document.getElementById('btn-salin-ringkasan').addEventListener('click', function () {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(lastOrderSummary).then(function () {
+              showToast('Ringkasan pesanan disalin ke papan klip.');
+            }).catch(function () {
+              showToast('Gagal menyalin otomatis. Silakan salin teks secara manual.');
+            });
+          } else {
+            showToast('Browser tidak mendukung salin otomatis.');
+          }
+        } catch (err) {
+          showToast('Akses papan klip dibatasi browser.');
+        }
+      });
+
+      function resetKeFormulir(pesanToast) {
+        stateSukses.classList.add('hidden');
+        konfirmasiBatal.classList.add('hidden');
+        formPesanan.reset();
+        formSpesifikasi.value = hitungEstimasi().ringkas;
+        formPesanan.classList.remove('hidden');
+        document.getElementById('f-nama').focus();
+        if (pesanToast) showToast(pesanToast);
+      }
+
+      document.getElementById('btn-pesan-baru').addEventListener('click', function () {
+        resetKeFormulir('Formulir siap untuk pesanan baru.');
+      });
+
+      document.getElementById('btn-minta-batal').addEventListener('click', function () {
+        konfirmasiBatal.classList.remove('hidden');
+        document.getElementById('btn-konfirm-tidak').focus();
+      });
+
+      document.getElementById('btn-konfirm-tidak').addEventListener('click', function () {
+        konfirmasiBatal.classList.add('hidden');
+        document.getElementById('btn-minta-batal').focus();
+      });
+
+      document.getElementById('btn-konfirm-ya').addEventListener('click', function () {
+        resetKeFormulir('Pesanan dibatalkan.');
+      });
+
+      /* ------------------------------------------------------------------
+       * 8. NATIVE <DIALOG> PANDUAN BERKAS (LOCK FOCUS & ESC OTOMATIS)
+       * ------------------------------------------------------------------ */
+      var dialogPanduan = document.getElementById('dialog-panduan');
+      var btnBukaPanduan = document.getElementById('btn-buka-panduan');
+
+      function tutupPanduan() {
+        dialogPanduan.close();
+        btnBukaPanduan.focus();
+      }
+
+      btnBukaPanduan.addEventListener('click', function () {
+        if (typeof dialogPanduan.showModal === 'function') {
+          dialogPanduan.showModal();
+        }
+      });
+
+      document.getElementById('btn-tutup-panduan').addEventListener('click', tutupPanduan);
+      document.getElementById('btn-ok-panduan').addEventListener('click', tutupPanduan);
+
+      dialogPanduan.addEventListener('click', function (e) {
+        var rect = dialogPanduan.getBoundingClientRect();
+        var diDalam = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+        if (!diDalam) tutupPanduan();
+      });
+    })();
+  </script>
+</body>
+</html>
