@@ -32,16 +32,13 @@ File `DESIGN.MD` dirancang untuk memaksa AI bekerja layaknya *Senior UI/UX Desig
 
 * **Standar Aksesibilitas & Performa:** Wajib memenuhi **WCAG 2.2 Level AA** (kontras minimal 4.5:1, navigasi keyboard, area sentuh 48px, `prefers-reduced-motion`), *Mobile-First* (mulai dari lebar `360px`), dan target *Core Web Vitals* yang ketat.
 
-## Live Preview Hasil Uji Coba (`DESIGN.MD`)
+## Live Preview Hasil Desain (`demo/`)
 
-Berikut adalah tiga contoh antarmuka statis (HTML mandiri) yang dihasilkan menggunakan aturan `DESIGN.MD` untuk menguji konsistensi tema yang berbeda-beda:
+Berikut adalah beberapa contoh hasil uji coba antarmuka yang dibuat menggunakan panduan `DESIGN.MD`:
 
-1. [**NOCTURNE® — Personal Listening Space**](https://yozuk012.github.io/project-blueprint/demo/nocturne-audio.html) *(Tema: Skeuomorphism & Y2K Chrome)*
-
-2. [**Tinta Tugu — Percetakan Risograph Yogyakarta**](https://yozuk012.github.io/project-blueprint/demo/tinta-tugu-riso.html) *(Tema: Bauhaus & Swiss Editorial)*
-
-3. [**Raka Pradipta — Portofolio Desainer & Ilustrator**](https://yozuk012.github.io/project-blueprint/demo/raka-pradipta.html) *(Tema: Hand-drawn)*
-
+* **[Demo 1 — Uji Coba Gemini 1](https://yozuk012.github.io/project-blueprint/demo/demo-gemini-neon.html)**
+* **[Demo 2 — Uji Coba Gemini 2](https://yozuk012.github.io/project-blueprint/demo/demo-gemini-neon-2.html)**
+* **[Demo 3 — Uji Coba GPT Models](https://yozuk012.github.io/project-blueprint/demo/demo-gpt-models.html)**
 ## Cara Menggunakan Sesuai Kebutuhan
 
 Anda memiliki kebebasan penuh untuk menggunakan dokumen di repositori ini secara terpisah maupun menyeluruh:
