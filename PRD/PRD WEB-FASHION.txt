@@ -1,0 +1,139 @@
+================================================================================
+PRD - KATALOG FASHION BUTIK UMKM (FRONTEND-ONLY PORTFOLIO PROJECT)
+================================================================================
+Status Dokumen : Final v1.0
+Target Proyek  : Website Katalog Butik Fashion UMKM (Client-Side Only)
+Tujuan Utama   : Studi kasus portofolio pengembangan Frontend yang bersih, 
+                 cepat, mobile-first, dan siap transaksi ke WhatsApp/Checkout.
+
+
+================================================================================
+1. LATAR BELAKANG & TUJUAN PRODUK (WHY & GOAL)
+================================================================================
+- Masalah Pengguna:
+  Pelaku UMKM fashion/butik sering kali hanya mengandalkan katalog foto acak 
+  di media sosial atau chat, sehingga calon pembeli kesulitan melihat detail 
+  ukuran, ketersediaan varian, total belanja, dan harus bertanya berulang kali.
+
+- Tujuan Produk:
+  Menyediakan etalase katalog digital yang elegan, ringan, dan mudah digunakan 
+  di ponsel agar pelanggan dapat menelusuri koleksi busana, memeriksa detail 
+  bahan dan ukuran, menghitung total belanja di keranjang, lalu meneruskan 
+  pesanan secara terstruktur.
+
+- Target Audiens:
+  1. Pelanggan Butik (Primer): Pembeli retail yang mengakses lewat ponsel, 
+     menginginkan tampilan foto produk jelas dan alur pilih ukuran yang cepat.
+  2. Rekruter / Klien (Portofolio): Menilai kerapian arsitektur kode Frontend, 
+     penerapan UI/UX editorial butik, dan pengelolaan state keranjang.
+
+
+================================================================================
+2. BATASAN & RUANG LINGKUP (SCOPE & OUT OF SCOPE)
+================================================================================
+[Dalam Ruang Lingkup - In Scope]
+- 100% Frontend (Client-Side Rendering) menggunakan data statis lokal (`lib/`).
+- Tiga (3) tampilan utama yang saling terhubung:
+  1. Halaman Utama (Etalase Katalog & Filter Kategori).
+  2. Halaman Detail Produk (Galeri, Deskripsi Bahan, Pilih Ukuran/Warna).
+  3. Halaman / Panel Keranjang Belanja (Cart & Ringkasan Pesanan).
+- Penyimpanan keranjang sementara di browser (`localStorage` dengan `try/catch`).
+- Integrasi penerusan pesanan langsung ke format pesan WhatsApp (opsional/simulasi 
+  checkout akhir tanpa gateway pembayaran).
+
+[Di Luar Ruang Lingkup - Out of Scope / Tidak Dibuat]
+- Tidak ada koneksi Backend, API eksternal, maupun database (tanpa Supabase).
+- Tidak ada fitur Login, Register, maupun manajemen akun pengguna.
+- Tidak ada halaman Dashboard Admin untuk menambah/mengedit produk secara dinamis.
+- Tidak ada integrasi payment gateway otomatis (Midtrans/Xendit).
+
+
+================================================================================
+3. SPESIFIKASI HALAMAN & FITUR (USER STORIES & ACCEPTANCE CRITERIA)
+================================================================================
+
+[Halaman 1: Halaman Utama / Etalase Katalog (`/`)]
+- Deskripsi: Pintu masuk utama menampilkan identitas butik dan daftar koleksi 
+  busana dalam tata letak editorial yang bersih (referensi: UNIQLO / ZALORA).
+- Fitur Wajib:
+  1. Header & Navigasi Ringkas: Logo/nama butik di kiri, ikon keranjang dengan 
+     badge jumlah item aktif di kanan.
+  2. Hero Section Terfokus: Satu koleksi unggulan (Highlight) dengan CTA 
+     tunggal ("Lihat Koleksi") tanpa dekorasi berlebihan.
+  3. Filter Kategori Sederhana: Maksimal 4-5 tab kategori (misal: Semua, 
+     Atasan, Bawahan, Outer, Dress) untuk menyaring produk secara instan.
+  4. Grid Produk Responsif: 1 kolom di ponsel (360px), 2 kolom di tablet, 
+     3-4 kolom di desktop. Setiap kartu menampilkan rasio foto seragam, nama 
+     produk, harga dalam Rupiah, dan label status (misal: "Stok Terbatas").
+- Kriteria Penerimaan (Acceptance Criteria):
+  [ ] Pengguna dapat menyaring produk berdasarkan kategori tanpa reload halaman.
+  [ ] Mengklik kartu produk akan mengarahkan ke Halaman Detail produk tersebut.
+  [ ] Tidak ada horizontal scroll pada layar ponsel lebar 360px.
+
+[Halaman 2: Halaman Detail Produk (`/product/[slug]`)]
+- Deskripsi: Menampilkan informasi lengkap satu busana agar pembeli yakin 
+  sebelum memasukkan ke keranjang.
+- Fitur Wajib:
+  1. Tampilan Foto Produk: Foto utama beresolusi baik dengan rasio aspek tetap 
+     (anti-CLS) dan tombol kembali ke katalog.
+  2. Informasi Inti & Spesifikasi: Nama busana, harga, deskripsi singkat, 
+     detail material/bahan (misal: Katun Linen, Rayon), dan panduan ukuran.
+  3. Pemilih Varian (Size & Color): Pilihan ukuran (S, M, L, XL) dengan status 
+     aktif yang jelas (bukan hanya warna, tapi juga border/teks dan `aria-pressed`).
+  4. Tombol Aksi Utama (CTA): Tombol "Tambah ke Keranjang" di zona jempol 
+     dengan validasi (jika ukuran belum dipilih, tampilkan pesan peringatan 
+     jelas di dekat pemilih ukuran).
+- Kriteria Penerimaan (Acceptance Criteria):
+  [ ] Pengguna tidak dapat menambah ke keranjang sebelum memilih ukuran.
+  [ ] Setelah berhasil ditambah, muncul notifikasi konfirmasi (toast) dan angka 
+      badge pada ikon keranjang langsung bertambah.
+
+[Halaman 3: Halaman Keranjang Belanja (`/cart`)]
+- Deskripsi: Menampilkan daftar produk yang akan dibeli beserta kalkulasi 
+  biaya otomatis dan pengiriman format pesanan.
+- Fitur Wajib:
+  1. Daftar Item Keranjang: Menampilkan thumbnail kecil, nama produk, ukuran 
+     yang dipilih, harga satuan, tombol ubah jumlah (`-` / `+`), dan tombol hapus.
+  2. Empty State yang Solutif: Jika keranjang kosong, tampilkan pesan ramah 
+     dan tombol CTA "Jelajahi Koleksi" untuk kembali ke Halaman Utama.
+  3. Ringkasan Biaya Otomatis: Subtotal per item dan Total Keseluruhan yang 
+     terhitung otomatis secara real-time saat kuantitas diubah.
+  4. Input Catatan & Aksi Checkout: Kolom catatan opsional (tervalidasi/sanitasi 
+     dari karakter berbahaya) dan satu CTA utama "Pesan via WhatsApp" yang 
+     menyusun ringkasan pesanan otomatis.
+- Kriteria Penerimaan (Acceptance Criteria):
+  [ ] Mengubah jumlah item langsung memperbarui subtotal dan total harga.
+  [ ] Data keranjang tetap tersimpan jika halaman di-refresh (`localStorage`).
+  [ ] Mengklik hapus pada item memberikan umpan balik visual yang jelas.
+
+
+================================================================================
+4. STRUKTUR DATA LOKAL & ARSITEKTUR TEKNIS (ALIGNMENT DENGAN AGENTS.MD)
+================================================================================
+- Sumber Data Statis (`lib/productsData.js`):
+  Menyimpan array objek produk lokal dengan ID berformat prefixed alphanumeric 
+  (contoh: `PRD-8K92M4A1`) serta data realistis khas butik UMKM Indonesia.
+- Pemisahan Logika (`hooks/`):
+  * `useCartLogic.js`        : Tambah item, ubah kuantitas, hapus item, simpan 
+                               ke `localStorage` (dibungkus `try/catch`).
+  * `usePriceCalculation.js` : Menghitung total item dan total nominal Rupiah.
+  * `useCatalogFilter.js`    : Menyaring produk berdasarkan kategori aktif.
+- Validasi & Keamanan (`lib/validators.js` & `lib/sanitizers.js`):
+  * Memastikan kuantitas item selalu angka bulat positif (`>= 1`).
+  * Membersihkan input catatan pembeli dari karakter HTML/script berbahaya 
+    sebelum disusun ke format pesan checkout.
+- Arahan Visual (`DESIGN.md`):
+  * Tema        : Editorial / Clean E-Commerce Grid (ala UNIQLO / ZALORA).
+  * Warna       : Proporsi 60-30-10 dengan latar netral bersih agar warna 
+                  pakaian terlihat akurat.
+  * Tipografi   : Maksimal 2 font (kombinasi modern editorial + sans-serif bersih).
+
+
+================================================================================
+5. ASUMSI & CATATAN PENGEMBANGAN
+================================================================================
+- Nama brand butik menggunakan nama contoh yang realistis (bukan Lorem Ipsum / 
+  Acme Corp) dan ditandai sebagai proyek portofolio di bagian footer.
+- Semua aset gambar produk menggunakan rasio potret seragam (3:4) yang umum 
+  dipakai pada katalog fashion.
+================================================================================

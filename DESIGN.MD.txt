@@ -1,0 +1,519 @@
+================================================================================
+DESIGN.MD - UI/UX DESIGN & FRONTEND ENGINEERING PROTOCOL (FINAL)
+================================================================================
+Pasang instruksi ini di AGENTS.md:
+"Setiap kali membuat atau mengubah tampilan UI, wajib baca dan patuhi DESIGN.md."
+
+URUTAN PRIORITAS (Jika aturan saling bertabrakan):
+1. Brief dari pengguna (selalu menang atas dokumen ini)
+2. Aksesibilitas dan keamanan pengguna
+3. Kegunaan (UX) dan performa
+4. Estetika
+
+
+================================================================================
+0. 10 TAHAP UTAMA PEMBUATAN WEB (UI/UX DESIGN TO ENGINEERING)
+================================================================================
+AI wajib berperan sebagai Senior UI/UX Designer sekaligus Frontend UI/UX Engineer.
+Jangan langsung melompat ke penulisan kode akhir. Eksekusi proyek secara berurutan
+melalui 10 tahap berikut:
+
+[FASE 1: UI/UX PRODUCT DESIGN]
+
+1. Riset & Penentuan Fitur (Discovery)
+   - Menetapkan tujuan utama website, target audiens, dan mencatat daftar fitur
+     wajib (MVP) agar ruang lingkup tetap terarah.
+   - Jika brief belum menyebut produk spesifik, usulkan satu subjek konkret beserta
+     asumsi yang digunakan.
+   - WAJIB MEMBERIKAN REKOMENDASI TEMA TERBAIK: Analisis studi kasus pengguna
+     (fungsi, audiens, konteks penggunaan), lalu sarankan 1 tema utama paling
+     ideal dari Bagian 1 beserta alasan objektifnya (dan 1 opsi alternatif bila perlu)
+     sebelum masuk ke tahap perancangan.
+
+2. Penyusunan Alur Pengguna (User Flow)
+   - Memetakan langkah demi langkah perjalanan pengguna dari masuk ke halaman
+     utama (entry point) hingga menyelesaikan tujuan akhir (conversion/goal),
+     termasuk jalur alternatif dan skenario error.
+
+3. Pembuatan Kerangka Kasar (Wireframing)
+   - Menyusun sketsa tata letak hitam-putih (skema struktur/ASCII wireframe) untuk
+     menentukan posisi blok, alur baca, dan hierarki informasi tanpa terganggu
+     oleh warna maupun dekorasi.
+
+4. Perancangan Sistem Desain (Design System)
+   - Menetapkan aturan baku token desain:
+     * Palet warna (4-6 nilai hex bernama: latar, permukaan, teks, teks sekunder,
+       garis, aksen) dengan rasio 60-30-10.
+     * Tipografi (maksimal 2 keluarga huruf beserta peran dan skala ukurannya).
+     * Ukuran spasi berbasis 8-Point Grid, sistem radius, elevasi bayangan,
+       ikonografi seragam, dan spesifikasi komponen dasar.
+
+5. Desain Visual & Responsif (UI High-Fidelity)
+   - Menerapkan elemen visual dan Design System ke dalam wireframe serta
+     menyiapkan variasi adaptasi tata letak untuk layar mobile (360px), tablet,
+     dan desktop.
+   - Terapkan ATURAN SATU MOMEN YANG DIINGAT: pilih SATU elemen sebagai ciri khas
+     utama halaman; elemen lainnya dibuat tenang, bersih, dan disiplin.
+
+6. Pembuatan Prototipe & Handoff
+   - Menghubungkan alur antar-layar/komponen menjadi simulasi interaktif untuk
+     memvalidasi alur UX, lalu merangkum spesifikasi teknis (token CSS, perilaku
+     responsif, dan state komponen) sebagai jembatan menuju tahap pengkodean.
+
+[FASE 2: FRONTEND UI/UX ENGINEERING]
+
+7. Inisialisasi Struktur Proyek & Komponen (Setup & Architecture)
+   - Menyiapkan struktur kode yang rapi, semantik, dan terorganisir dengan
+     memecah antarmuka menjadi komponen-komponen UI modular yang dapat digunakan
+     ulang (navbar, hero, card, modal, form, footer).
+
+8. Implementasi Layout & Styling (Frontend Coding)
+   - Menerjemahkan desain visual ke dalam kode HTML semantik dan CSS yang presisi
+     (pixel-perfect), berbasis Design Tokens, serta responsif di semua ukuran
+     layar (Mobile-First).
+
+9. Integrasi Interaksi & Micro-Interactions
+   - Menambahkan logika antarmuka dengan JavaScript yang bersih, validasi form,
+     efek transisi halus (< 200ms untuk UI fungsional), status hover/focus/active,
+     skeleton loading, empty state, dan umpan balik aksi pengguna.
+
+10. Audit Visual & Pengujian Akhir (UI QA & Launch)
+    - Membandingkan hasil kode akhir dengan spesifikasi desain awal dan mengujinya
+      terhadap seluruh poin pada Bagian 9 (Anti-AI Slop) dan Bagian 10 (Definition
+      of Done) untuk memastikan tidak ada pergeseran tata letak, kontras warna
+      terjaga, aksesibel, dan siap dipublikasikan.
+
+
+================================================================================
+1. KATALOG TEMA WEBSITE & PANDUAN REKOMENDASI STUDI KASUS
+================================================================================
+
+[A. Katalog Lengkap 24 Tema Visual Website]
+
+Kelompok 1 — Tema Utama & Modern Populer:
+01. Minimalism
+    - Karakter : Ruang putih (whitespace) lega, tipografi bersih, elemen esensial
+                 tanpa ornamen berlebih.
+    - Cocok    : Portofolio profesional, produk premium, profil perusahaan modern.
+02. Glassmorphism
+    - Karakter : Efek kaca buram transparan (backdrop-filter: blur), border tipis
+                 semi-transparan, lapisan mengambang di atas latar bergradasi halus.
+    - Cocok    : Aplikasi fintech modern, widget media, dashboard kreatif ringan.
+03. Neumorphism
+    - Karakter : Permukaan lembut menyatu dengan latar menggunakan dua arah bayangan
+                 (terang & gelap) yang meniru tonjolan/cekungan fisik.
+    - Cocok    : Kontrol smart-home, pemutar musik, aplikasi utilitas minimalis.
+04. Neo-Brutalism
+    - Karakter : Garis tepi hitam pekat (2px-4px), bayangan keras tanpa blur (hard
+                 shadow), warna kontras tinggi, tipografi ekspresif dan jujur.
+    - Cocok    : Produk kreatif, komunitas digital, kampanye event, Gumroad-style.
+05. Claymorphism
+    - Karakter : Elemen 3D lembut menyerupai tanah liat/plastik matte dengan sudut
+                 sangat membulat dan inner/outer shadow halus.
+    - Cocok    : Aplikasi edukasi anak, onboarding ramah pengguna, produk gaya hidup.
+06. Bento Grid
+    - Karakter : Susunan modul kotak asimetris yang rapi dalam grid terstruktur
+                 seperti kotak bekal Jepang, tiap blok menonjolkan satu fitur/metrik.
+    - Cocok    : Ringkasan fitur produk, portofolio kreator, halaman peluncuran SaaS.
+07. Cyberpunk Neon
+    - Karakter : Latar gelap pekat dengan aksen neon kontras tinggi (cyan, magenta,
+                 kuning asam), sudut tajam/terpotong, nuansa futuristik distopia.
+    - Cocok    : Komunitas gaming, festival musik elektronik, proyek Web3/sci-fi.
+08. Retro Windows
+    - Karakter : Nostalgia antarmuka OS klasik (Windows 95/98/XP), bilah judul
+                 bevel 3D, ikon piksel klasik, dan jendela dialog bertumpuk.
+    - Cocok    : Pameran seni digital, portofolio eksperimental, microsite kampanye.
+09. Swiss Editorial
+    - Karakter : Grid matematis ketat, tipografi sans-serif tegas, hierarki ukuran
+                 kontras, perataan asimetris terukur, dan tata letak ala majalah.
+    - Cocok    : Media publikasi, jurnal arsitektur, galeri seni, laporan tahunan.
+10. Skeuomorphism
+    - Karakter : Meniru tekstur, cahaya, dan mekanika objek dunia nyata secara
+                 detail (kulit, logam, kenop putar, kertas bertekstur).
+    - Cocok    : Aplikasi instrumen musik/audio, catatan digital, simulasi alat.
+
+Kelompok 2 — Tema Eksploratif, Sistemik & Artistik:
+11. Liquid Glass
+    - Karakter : Permukaan kaca cair dinamis dengan refraksi cahaya organik,
+                 pantulan spekular halus, dan transisi fluid berketajaman tinggi.
+    - Cocok    : Sistem operasi generasi baru, aplikasi flagship interaktif.
+12. Material You
+    - Karakter : Sistem desain adaptif dengan palet warna harmonis dinamis, bentuk
+                 pil/membulat ekspresif, dan hierarki elevasi tonal yang jelas.
+    - Cocok    : Aplikasi produktivitas, dashboard lintas perangkat, layanan publik.
+13. Terminal
+    - Karakter : Estetika Command-Line Interface (CLI), font monospace, latar
+                 hitam/gelap fosfor, kursor berkedip, dan navigasi berbasis teks.
+    - Cocok    : Dokumentasi developer, portofolio engineer, alat keamanan siber.
+14. Hand-drawn
+    - Karakter : Garis sketsa organik seperti gambar tangan, ilustrasi coretan,
+                 border tidak kaku, dan font tulisan tangan yang tetap terbaca.
+    - Cocok    : Produk artisanal, kafe/kuliner lokal, edukasi kreatif, catatan ide.
+15. Y2K Chrome
+    - Karakter : Estetika akhir 90-an hingga awal 2000-an dengan tekstur logam cair
+                 krom, gradasi perak-biru metalik, dan tipografi futuristik retro.
+    - Cocok    : Brand fashion streetwear, rilis album musik, kampanye budaya pop.
+16. Bauhaus
+    - Karakter : Bentuk geometris dasar (lingkaran, segitiga, persegi), warna primer
+                 tegas (merah, biru, kuning) di atas latar netral, dan keseimbangan
+                 struktural fungsional.
+    - Cocok    : Institusi desain, pameran arsitektur, agensi kreatif.
+17. Pixel Art
+    - Karakter : Grafis berbasis piksel 8-bit/16-bit yang tajam (image-rendering:
+                 pixelated), palet terbatas terkurasi, dan elemen UI ala gim retro.
+    - Cocok    : Gim indie, gamifikasi edukasi, profil komunitas retro.
+18. Aurora Gradient
+    - Karakter : Latar pendar cahaya lembut multi-warna organik menyerupai aurora
+                 di balik permukaan bersih yang menjaga keterbacaan teks.
+    - Cocok    : Startup AI, produk kesehatan mental/wellness, landing page modern.
+19. Vaporwave
+    - Karakter : Nostalgia surealis era 80-90an dengan palet pastel neon (pink,
+                 ungu, teal), grid perspektif retro, dan estetika visual klasik.
+    - Cocok    : Event musik retro, seni audiovisual, merchandise edisi terbatas.
+20. Manga
+    - Karakter : Panel komik dinamis, kontras hitam-putih tajam dengan screentone
+                 (arsiran titik), balon dialog ekspresif, dan tipografi dramatis.
+    - Cocok    : Platform komik/webtoon, storytelling interaktif, kampanye kreatif.
+
+Kelompok 3 — Tema Fungsional & Korporat Inti:
+21. Functional / Utility-First
+    - Karakter : Padat informasi, minim dekorasi, fokus penuh pada kecepatan akses
+                 data, pintasan keyboard, dan efisiensi alur kerja.
+    - Cocok    : Sistem kasir (POS), ERP, admin panel, alat manajemen operasional.
+22. Data-Dense Dashboard
+    - Karakter : Tata letak modular terstruktur untuk grafik, tabel data, KPI, dan
+                 filter cepat dengan hierarki visual yang sangat disiplin.
+    - Cocok    : Analitik bisnis, pemantauan keuangan, sistem logistik & inventaris.
+23. Clean SaaS / Corporate Trust
+    - Karakter : Bersih, terstruktur, kredibel, menonjolkan proposisi nilai, bukti
+                 sosial valid, dan satu tombol aksi utama (CTA) yang sangat jelas.
+    - Cocok    : Website B2B SaaS, company profile perusahaan, layanan konsultasi.
+24. E-Commerce Editorial Grid
+    - Karakter : Foto produk resolusi tinggi sebagai pusat perhatian di atas latar
+                 netral agar warna asli produk akurat, dilengkapi filter cepat.
+    - Cocok    : Toko online fashion, butik, katalog kuliner, marketplace.
+
+[B. Matriks Rekomendasi Tema Berdasarkan Studi Kasus]
+Pada Tahap 1 (Discovery), gunakan panduan ini untuk menyarankan tema terbaik:
+- Aplikasi Kasir (POS), Admin, ERP, Analitik -> Functional / Utility-First atau
+  Data-Dense Dashboard (hindari Glassmorphism/Neumorphism yang menurunkan kontras).
+- Company Profile, Layanan B2B, SaaS Komersial -> Clean SaaS / Corporate Trust,
+  Bento Grid, atau Minimalism.
+- Portofolio Desainer, Arsitek, Penulis, Media -> Swiss Editorial, Minimalism,
+  atau Bento Grid.
+- Toko Online, Fashion, Kuliner, Katalog Produk -> E-Commerce Editorial Grid atau
+  Minimalism (dengan sentuhan Hand-drawn untuk brand lokal/artisanal).
+- Lembaga Pendidikan, Pesantren, Layanan Publik -> Material You, Minimalism,
+  atau Swiss Editorial (tenang, jelas, dan tepercaya).
+- Produk Developer, Open Source, Tech Tools -> Terminal, Minimalism, atau Bento Grid.
+- Event Kreatif, Musik, Komunitas, Kampanye Muda -> Neo-Brutalism, Y2K Chrome,
+  Aurora Gradient, atau Manga.
+- Aplikasi Flagship Interaktif & Konsumen Modern -> Liquid Glass, Material You,
+  atau Glassmorphism terkendali.
+
+[C. Kosakata & Kalibrasi Motion]
+- Kosakata Subjek    : Warna, bahan, istilah, dan bentuk diambil dari dunia produk
+                       itu sendiri, bukan dari template umum.
+- Kalibrasi Animasi  :
+  * Produktivitas / Kasir / Dashboard : Mikro-interaksi ringan (< 200ms), fungsional.
+  * Brand Showcase / Landing Kreatif  : Boleh ekspresif, wajib tetap 60fps.
+- Motion Diizinkan   : Respons aksi pengguna (buka, tutup, konfirmasi) dan SATU
+                       momen orkestrasi (misal animasi masuk hero).
+- Larangan Motion    : Dilarang memberi fade-and-slide-up pada setiap seksi
+                       atau efek hover pada setiap kartu.
+
+
+================================================================================
+2. THE THEORY OF UI/UX
+================================================================================
+
+[A. Hukum Interaksi (Usability Laws)]
+- Hick's Law        : Batasi opsi dalam satu tampilan (filter 3-5 pilihan,
+                      navigasi utama maksimal 5-6 item).
+- Fitts's Law       : Tombol aksi utama besar dan berada di zona jempol pada ponsel.
+                      Beri jarak cukup antartombol agar tidak salah tekan.
+- Jakob's Law       : Pakai pola akrab (logo kiri atas, keranjang/profil kanan atas,
+                      tautan informasi di footer).
+- Miller's Law      : Kelompokkan informasi menjadi potongan kecil (maksimal 5-7
+                      item per kelompok).
+- Tesler's Law      : Pindahkan kerumitan ke sistem (format otomatis, isi otomatis,
+                      nilai bawaan masuk akal, jangan minta data yang bisa diturunkan).
+- Doherty Threshold : Respons sistem < 400ms terasa instan. Jika lebih lama,
+                      wajib tampilkan indikator loading.
+- Postel's Law      : Terima beragam format input (spasi, tanda hubung pada nomor
+                      telepon) dan rapikan otomatis di belakang layar.
+
+[B. Psikologi Visual (Gestalt Principles)]
+- Proximity         : Elemen yang berhubungan didekatkan (label menempel pada inputnya).
+- Similarity        : Fungsi yang sama diberi gaya seragam (semua tombol sekunder sama).
+- Figure-Ground     : Pisahkan elemen utama (modal, dropdown, kartu aktif) dari latar
+                      memakai kontras, bayangan halus, atau backdrop overlay.
+- Common Region     : Satu topik ditempatkan dalam satu wadah berbatas jelas.
+- Continuity        : Gunakan garis perataan konsisten. Default rata kiri untuk teks panjang.
+
+[C. Pengalaman & Emosi (Experience & Emotion)]
+- Progressive Disclosure : Tampilkan inti dulu; simpan detail di akordeon, tab,
+                           atau tombol "Selengkapnya".
+- Von Restorff Effect    : Hanya SATU CTA utama per layar yang memakai warna aksen
+                           paling kontras.
+- Aesthetic-Usability    : Rapikan grid, whitespace, dan ritme vertikal agar
+                           antarmuka terasa tepercaya.
+- Peak-End Rule          : Rancang momen akhir dengan sungguh-sungguh (halaman sukses,
+                           empty state, dan pesan error yang ramah serta solutif).
+- Zeigarnik & Goal-Gradient : Untuk alur panjang, tampilkan indikator progres
+                              (misalnya "Langkah 2 dari 4").
+
+[D. Status Sistem & Komponen (Nielsen Heuristics)]
+Setiap komponen interaktif wajib memiliki status berikut:
+- Interaksi Dasar : Default, hover, fokus, aktif, dan nonaktif (disabled).
+- Loading         : Skeleton screen untuk konten, spinner kecil untuk aksi tombol.
+- Empty State     : Jelaskan mengapa kosong dan ajak melakukan satu aksi nyata.
+- Error State     : Sebutkan apa yang salah dan cara memperbaikinya (jangan menyalahkan
+                    pengguna atau meminta maaf berlebihan).
+- Sukses          : Konfirmasi jelas (toast atau halaman sukses) dengan langkah berikutnya.
+- Aksi Destruktif : Wajib minta konfirmasi atau sediakan fitur Undo.
+
+
+================================================================================
+3. TYPOGRAPHY & COPYWRITING
+================================================================================
+
+[A. Aturan Tipografi]
+- Pemilihan Font  : Maksimal 2 keluarga huruf yang kontras jelas (jangan memakai font
+                    default generik di semua proyek).
+- Performa Font   : Gunakan font-display: swap, muat hanya bobot (weight) yang dipakai,
+                    dan sediakan fallback stack yang nyata.
+- Skala Tipografi : Tetapkan skala terstruktur (misal: 14, 16, 20, 24, 32, 48, 64 px).
+- Tipografi Cair  : Gunakan clamp() dengan batas min/max agar judul menyesuaikan ruang
+                    tanpa membesar berlebihan di desktop.
+- Keterbacaan     : Teks isi minimal 16px, panjang baris maksimal 80 karakter,
+                    line-height 1.5 - 1.7 untuk isi (lebih longgar untuk font serif).
+- Input Formulir  : Ukuran teks kontrol form minimal 16px untuk mencegah zoom
+                    otomatis saat fokus di Safari iOS.
+
+[B. Aturan Copywriting]
+- Sudut Pandang   : Tulis dari sisi pengguna dengan bahasa sehari-hari yang jelas
+                    (sebut apa yang bisa dilakukan, bukan cara kerja sistem).
+- Label Tombol    : Gunakan kata kerja spesifik ("Simpan perubahan", bukan "Kirim").
+                    Konsisten dari tombol hingga notifikasi ("Hapus" -> "Terhapus").
+- Judul Bermakna  : Jelaskan manfaat nyata dengan angka, bahan, jadwal, atau harga
+                    bila ada; hindari klaim kosong.
+- Kapitalisasi    : Gunakan sentence case (huruf kapital biasa di awal kalimat).
+                    Hindari ALL-CAPS dan jangan beri label kecil di atas setiap judul.
+- Konsistensi     : Bahasa mengikuti bahasa pengguna, konsisten tanpa dicampur-campur.
+                    Satu elemen teks hanya mengemban satu tugas.
+
+
+================================================================================
+4. COLOR, SPACING & LAYOUT SYSTEM
+================================================================================
+- Proporsi Warna 60-30-10:
+  * 60% : Latar netral (background utama).
+  * 30% : Permukaan / warna sekunder (card, section, sidebar).
+  * 10% : Warna aksen untuk sorotan dan tombol CTA utama.
+
+- Design Tokens:
+  * Warna, jarak, radius, dan bayangan didefinisikan sekali sebagai variabel
+    (CSS variables di :root atau konfigurasi Tailwind). Dilarang menulis hex berulang.
+
+- 8-Point Grid System:
+  * Semua margin, padding, dan gap wajib kelipatan 8px (8, 16, 24, 32, 48, 64, 96).
+  * Nilai 4px hanya diizinkan untuk penyesuaian mikro di dalam komponen kecil.
+
+- Hierarki Radius & Bayangan:
+  * Gunakan radius dan tingkat elevasi (shadow) yang berbeda sesuai peran elemen.
+    Jangan gunakan satu radius dan satu bayangan yang sama untuk semua kotak.
+
+- Struktur Visual Bermakna:
+  * Garis, border, nomor, dan label hanya dipakai jika mengandung makna.
+    Angka 1, 2, 3 hanya dipakai untuk konten yang memang berurutan.
+
+
+================================================================================
+5. RESPONSIVE & MOBILE-FIRST ARCHITECTURE
+================================================================================
+- Mobile-First (360px):
+  * Rancang untuk lebar 360px terlebih dahulu, lalu perbesar.
+  * Dilarang ada horizontal scroll pada body, elemen terpotong, atau bertumpuk.
+  * Tabel lebar wajib di-scroll di dalam wadahnya sendiri (overflow-x: auto).
+
+- Breakpoint & Grid:
+  * Mulai dari 1 kolom di ponsel -> 2 kolom di tablet (min-width: 40rem) ->
+    3 kolom di desktop (min-width: 64rem) -> 4 kolom di layar lebar (min-width: 80rem).
+  * Navigasi ponsel memakai menu ringkas / bottom bar di zona jempol; desktop
+    menampilkan navigasi penuh.
+
+- Viewport, Notch & Zoom:
+  * Tinggi layar penuh wajib memakai fallback min-height: 100vh diikuti 100dvh.
+  * Gunakan viewport-fit=cover dan env(safe-area-inset-*) untuk layar bertakik (notch).
+  * Reflow tetap utuh pada zoom teks 200% dan lebar 320 CSS px tanpa scroll horizontal.
+  * Batasi lebar maksimum area baca (max-width) agar teks tidak melebar tanpa batas.
+
+- Komponen Adaptif & Hover:
+  * Modal berubah menjadi bottom sheet di ponsel; tabel bisa menjadi kartu berlabel.
+  * Hover hanya aktif di dalam @media (hover: hover) and (pointer: fine).
+    Sediakan gaya :focus-visible dan :active terpisah untuk layar sentuh.
+  * Gunakan Container Queries (@container) untuk komponen reusable yang menyesuaikan
+    lebar wadahnya (sertakan fallback yang tetap terbaca).
+
+
+================================================================================
+6. ACCESSIBILITY STANDARDS (WCAG 2.2 Level AA - Wajib)
+================================================================================
+- Kontras Warna      : Teks biasa minimal 4.5:1; teks besar dan elemen UI minimal 3:1
+                       (berlaku untuk mode terang maupun mode gelap).
+- Fokus Keyboard     : Semua elemen interaktif bisa dijangkau dengan tombol Tab dan
+                       memiliki indikator :focus-visible yang jelas.
+- Area Sentuh        : Target klik/sentuh minimal 48x48px (batas bawah mutlak 44px)
+                       dengan jarak antar-target yang aman.
+- Preferensi Gerak   : Wajib hormati @media (prefers-reduced-motion: reduce).
+- Penanda Non-Warna  : Error, status, dan tab aktif tidak hanya dibedakan lewat warna,
+                       tetapi juga teks, ikon, atau atribut ARIA (aria-pressed,
+                       aria-current, aria-expanded).
+- Formulir & Dialog  : Setiap input terhubung dengan <label>, pesan error spesifik di
+                       dekat kolom, serta autocomplete dan inputmode yang sesuai.
+                       Modal/dialog mengunci fokus, ditutup dengan Esc, dan
+                       mengembalikan fokus ke pemicu (gunakan <dialog>).
+- Status Dinamis     : Toast dan hasil validasi memakai aria-live atau role="status".
+- Mode Gelap & HTML  : Dukung prefers-color-scheme lewat token CSS. Atribut lang pada
+                       <html> wajib sesuai bahasa konten.
+
+
+================================================================================
+7. RENDERING PERFORMANCE & TECHNICAL RULES
+================================================================================
+[Target Core Web Vitals]
+- LCP (Largest Contentful Paint) : < 2,5 detik
+- INP (Interaction to Next Paint)  : < 200 ms
+- CLS (Cumulative Layout Shift)    : < 0,1
+- Berat Halaman Awal               : < 1 MB (tanpa video)
+
+[Aturan Teknis Kode]
+- HTML Semantik : Gunakan header, nav, main, section, article, footer. Hanya satu
+                  <h1> per halaman dan urutan heading tidak boleh melompat.
+- Optimasi Gambar:
+  * Format modern (AVIF/WebP) dengan fallback.
+  * Wajib tetapkan width dan height (atau aspect-ratio) untuk mencegah CLS.
+  * Gambar hero memakai fetchpriority="high" (tanpa lazy-load). Gambar di bawah
+    lipatan memakai loading="lazy". Gunakan srcset dan sizes.
+  * Teks alt bermakna; gambar dekoratif memakai alt="".
+- CSS & JavaScript:
+  * Produksi wajib memakai build CSS terkompilasi / Tailwind JIT (bukan CDN play).
+  * Saat membuat sketsa `index.html`, gunakan Tailwind CSS sebagai styling utama.
+    CSS murni hanya menjadi pelengkap untuk kebutuhan yang tidak dapat atau tidak
+    praktis dibuat dengan utility Tailwind (misalnya keyframes khusus, pseudo-element,
+    atau aturan browser tertentu); hindari menduplikasi utility Tailwind.
+  * JavaScript murni hanya digunakan untuk interaksi atau perilaku yang tidak dapat
+    dicapai dengan CSS/Tailwind. Jangan menambahkan JavaScript untuk dekorasi statis.
+  * Prioritaskan CSS murni dibanding JS untuk animasi.
+  * Hanya animasikan properti transform dan opacity (dilarang menganimasikan
+    width, height, top, atau left).
+- Re-render & Scroll:
+  * Pecah komponen secara granular, beri key stabil pada list, jangan simpan state
+    terlalu tinggi. Gunakan memo/useMemo hanya jika terukur bermanfaat.
+  * Event scroll wajib memakai passive listener atau IntersectionObserver.
+
+
+================================================================================
+8. CONTENT, ASSETS & SINGLE-FILE ARTIFACT RULES
+================================================================================
+[Konten & Aset]
+- Nol Placeholder : Dilarang ada Lorem ipsum, John Doe, Acme Corp, atau kontak palsu.
+                    Jika data contoh dipakai, tandai jelas di footer dan sebutkan di akhir.
+- Kejujuran Data  : Dilarang membuat testimoni, statistik, atau logo klien karangan.
+- Visual & Ikon   : Gunakan satu keluarga ikon dengan ketebalan garis seragam.
+                    Untuk sketsa HTML (`index.html`), gunakan Bootstrap Icons dan
+                    jangan gunakan emoji sebagai ikon fungsional. Pada berkas mandiri,
+                    sematkan ikon sebagai SVG inline atau gunakan aset lokal; CDN hanya
+                    boleh dipakai jika brief mengizinkan akses eksternal dan versinya
+                    dikunci secara eksak.
+
+[Aturan Khusus Halaman Tunggal / Single-File HTML]
+- Satu berkas mandiri: gambar dan data disematkan via data: URI atau SVG/CSS inline.
+- Skrip pihak ketiga dari CDN wajib dikunci ke versi eksak (misal: 3.4.17),
+  dilarang memakai tag "latest".
+- Bungkus akses localStorage/sessionStorage dan API browser (misal clipboard)
+  dengan blok try/catch.
+- Tanpa pemanggilan jaringan eksternal ke situs lain.
+- Gunakan tanda baca tipografis pada teks pengguna: apostrof dan kutip melengkung
+  (’ “ ”), kecuali di dalam sintaks kode.
+
+
+================================================================================
+9. ANTI-AI SLOP CHECKLIST (Larangan Keras)
+================================================================================
+Dilarang keras menghasilkan pola generik berikut:
+1.  Palet klise AI: latar gelap dengan gradasi neon ungu, biru elektrik, atau cyan
+    tanpa alasan identitas merek.
+2.  Palet klise "hangat": latar krem (#F4F1EA) + serif kontras tinggi + aksen
+    terakota (#D97757), atau latar hitam + aksen hijau asam/vermilion tanpa alasan brief.
+3.  Glassmorphism berlebihan: transparansi dan blur di hampir semua kartu yang
+    merusak keterbacaan teks.
+4.  Tata letak monoton: pola kaku hero tengah -> 3 kartu fitur sejajar -> testimoni
+    -> FAQ untuk semua jenis proyek.
+5.  Kit kartu SaaS: semua konten dipecah menjadi kartu identik dengan radius dan
+    bayangan abu-abu yang seragam.
+6.  Chrome template tanpa makna: label ALL-CAPS ber-spasi di atas setiap judul,
+    meta dipisah titik tengah ("A · B · C"), label "KATA — fragmen", monospace tanpa
+    alasan, atau panah "->" di setiap tombol.
+7.  Aksen satu kata di judul: menebalkan, memiringkan, atau mewarnai satu kata saja
+    di headline sebagai gaya default.
+8.  Emoji berlebihan di judul atau poin daftar.
+9.  Copywriting jargon kosong ("Unleash the power", "Next-generation", "Seamless
+    workflow", "Revolusioner", "Solusi terdepan").
+10. Aset visual palsu/cacat: ilustrasi 3D mengilap generik atau teks rusak pada gambar.
+11. Placeholder tertinggal dalam kode akhir.
+12. Tombol atau fitur mati (elemen interaktif tanpa fungsi nyata saat diklik).
+13. Animasi berat/kaku dan efek parallax berlebihan yang membuat scroll tersendat.
+14. Dekorasi tanpa fungsi (blob gradasi, partikel, atau garis hias kosong).
+
+
+================================================================================
+10. DEFINITION OF DONE (Checklist Audit Sebelum Penyerahan - Tahap 10)
+================================================================================
+[Alur 10 Tahap & Desain]
+[ ] Tahap 1-6 (Discovery, User Flow, Wireframe, Design System, High-Fi, Handoff)
+    telah dijalankan dan tema terbaik telah direkomendasikan sesuai studi kasus.
+[ ] Desain spesifik untuk subjek proyek, bukan template umum.
+[ ] Ada satu momen yang diingat, elemen lainnya tenang.
+[ ] Jarak mengikuti kelipatan 8px dan proporsi warna mendekati 60-30-10.
+[ ] Hanya ada satu CTA utama per layar.
+
+[UX & Interaksi]
+[ ] Semua tombol dan tautan berfungsi nyata.
+[ ] Setiap komponen memiliki status loading, empty, error, dan sukses yang relevan.
+[ ] Formulir memvalidasi dengan pesan error spesifik per kolom.
+[ ] Alur utama dapat diselesaikan dengan satu tangan di ponsel.
+
+[Aksesibilitas & Performa]
+[ ] Kontras memenuhi WCAG AA di mode terang maupun mode gelap.
+[ ] Dapat dioperasikan penuh dengan keyboard dan indikator fokus terlihat jelas.
+[ ] prefers-reduced-motion dihormati.
+[ ] Tidak ada horizontal scroll pada lebar 360px.
+[ ] Tipografi cair, grid, dan navigasi teruji di breakpoint ponsel, tablet, dan desktop.
+[ ] Reflow utuh pada zoom 200% dan lebar 320px; portrait & landscape tidak terpotong.
+[ ] Modal, tabel, dan sticky CTA beradaptasi di layar kecil; input minimal 16px; safe-area aman.
+[ ] Hover hanya aktif di perangkat pointer akurat; tampilan jelas di layar sentuh.
+[ ] Tinggi viewport memakai dvh dengan fallback, area baca dibatasi, container queries aktif.
+[ ] Gambar memiliki dimensi, alt, dan strategi lazy/eager loading yang tepat.
+[ ] Animasi hanya menggunakan transform dan opacity.
+
+[Konten & Penyampaian]
+[ ] Bebas placeholder, data palsu, dan testimoni karangan.
+[ ] Bahasa konsisten mengikuti bahasa pengguna; data contoh ditandai jelas.
+[ ] Balasan akhir ringkas: 1-2 kalimat tentang apa yang dibuat dan asumsi yang diambil.
+
+
+================================================================================
+11. OUTPUT DELIVERABLE & CLIENT HANDOVER PROTOCOL (Aturan Penyerahan Akhir)
+================================================================================
+- Format Serah Terima : Kecuali diminta lain secara eksplisit (misal Next.js/React),
+                        serahkan pratinjau desain final dalam bentuk SATU berkas
+                        mandiri HTML + CSS (dan JS murni jika interaktif) yang
+                        siap langsung dibuka di browser oleh klien/user/developer.
+- Validasi Brief      : Di bagian akhir respons penyerahan, wajib cantumkan
+                        ringkasan singkat (2-4 poin) yang membuktikan bahwa setiap
+                        keputusan desain telah selaras dengan brief dan keinginan
+                        spesifik klien/user, disertai catatan apabila klien ingin
+                        melakukan penyesuaian tahap berikutnya.
+================================================================================

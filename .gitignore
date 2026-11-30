@@ -1,0 +1,21 @@
+cat << 'EOF' > .gitignore
+# Folder yang diabaikan
+result-mobile/
+
+# Dependencies & Build
+node_modules/
+dist/
+build/
+.next/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+EOF
