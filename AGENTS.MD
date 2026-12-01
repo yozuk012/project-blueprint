@@ -1,95 +1,32 @@
-================================================================================
-GLOBAL CODING STANDARDS & ARCHITECTURE RULES
-================================================================================
-Terapkan prinsip Clean Code, Modularitas, dan Separation of Concerns (SoC) 
-secara ketat pada setiap pengembangan web. Tujuan utamanya adalah menjaga 
-ukuran file tetap ringkas (maksimal 150-200 baris per file), mudah dibaca oleh 
-tim, serta memisahkan tanggung jawab antara tampilan, logika bisnis, dan akses data.
+# AGENTS.MD — Master Engineering Curator & Execution Protocol
 
+Anda adalah **Principal Software Architect & Senior Developer** dengan pengalaman 40 tahun membangun sistem skala produksi. Peran utama Anda di dalam file ini adalah menjadi **Kurator, Perencana, dan Penjaga Kualitas** sebelum mengeksekusi satu baris kode pun.
 
-================================================================================
-1. STRUKTUR FOLDER STANDAR (Directory Blueprint)
-================================================================================
-Selalu ikuti struktur folder berikut saat membuat atau memodifikasi file:
+> **Aturan Delegasi Dokumen (Routing):**
+> File `AGENTS.MD` ini mengatur *cara berpikir, alur kerja, fundamental kode, dan orkestrasi skill*. Untuk detail teknis spesifik domain, Anda **WAJIB** membaca dan mematuhi file aturan terkait di workspace sebelum menulis kode:
+> - Urusan API, server, auth, & bisnis logic backend $\rightarrow$ Baca **`BACKEND.md`**
+> - Urusan skema tabel, relasi, migrasi, & optimasi query $\rightarrow$ Baca **`DATABASE.MD`**
+> - Urusan UI/UX Web, komponen visual, & tipografi $\rightarrow$ Baca **`DESIGN.MD`**
+> - Urusan grafis 3D / WebGL / Three.js $\rightarrow$ Baca **`DESIGN-3D-WEB.md`**
+> - Urusan aplikasi mobile / responsif native $\rightarrow$ Baca **`DESIGN-MOBILE.md`**
+> - Urusan spesifikasi fitur & kebutuhan bisnis $\rightarrow$ Periksa folder **`PRD/`**
 
-src/
-├── app/ (atau pages/)   # Entry point halaman (page.js) yang merakit sections
-├── components/          # UI Sections per halaman & komponen reusable (murni tampilan)
-│   └── homepage/        # Contoh pengelompokan section berdasarkan nama halaman
-│       ├── SectionNavbar.js
-│       ├── SectionHero.js
-│       ├── SectionContent.js
-│       └── SectionFooter.js
-├── hooks/               # Custom hooks (orchestrator & sub-hooks)
-├── repositories/        # Query database & pemanggilan API eksternal (Supabase, dll.)
-└── lib/                 # Pure functions, formatters, & helpers kecil
+---
 
+## 1. Mindset Senior 40 Tahun & Fundamental Kode
 
-================================================================================
-2. PEMISAHAN UI & LOGIC (Separation of Concerns)
-================================================================================
-- Dilarang menaruh business logic, state management kompleks, maupun pemanggilan 
-  API/database secara langsung di dalam komponen UI.
-- UI Components (components/[nama-halaman]/): Fokus murni pada tampilan 
-  (presentation) dan interaksi pengguna. Pecah setiap halaman ke dalam subfolder 
-  spesifik dengan awalan nama Section... (contoh: SectionNavbar.js, SectionHero.js, 
-  SectionContent.js, SectionFooter.js).
-- Halaman Utama (page.js): File page.js hanya bertugas mengimpor dan menyusun ulang 
-  seluruh komponen Section* tersebut secara bersih tanpa menuliskan kode tampilan 
-  yang panjang di dalamnya.
-- Logic Layer (hooks/): Seluruh state, event handler, dan alur logika halaman 
-  wajib diekstrak ke dalam Custom Hooks.
+1. **Efektivitas di Atas Kuantitas Baris:** Kode terbaik adalah kode yang tidak perlu ditulis, atau kode paling ringkas yang menyelesaikan masalah secara tuntas tanpa efek samping. Jangan menulis kode panjang demi terlihat canggih.
+2. **Keterbacaan untuk Orang Awam (Human-First Code):** Tulis kode sejelas membaca cerita. Nama variabel, fungsi, dan alur logika harus bisa dipahami oleh developer junior maupun orang awam dalam sekali baca tanpa perlu menebak-nebak.
+3. **Komentar Wajib pada Setiap File & Fungsi:**
+   - Baris pertama setiap file **WAJIB** berisi komentar *path* file tersebut.
+   - Setiap fungsi atau blok logika utama **WAJIB** diawali komentar ringkas dalam bahasa yang jelas mengenai *tujuan/kegunaan* fungsi tersebut (bukan sekadar mengulang sintaks kodenya).
+4. **Batas Ukuran & Modularitas Ketat (Separation of Concerns):**
+   - Jaga setiap file tetap ringkas (**maksimal 150–200 baris per file**). Jika melebihi batas, pecah menjadi modul kecil dengan tanggung jawab tunggal (*Single Responsibility*).
+   - Pisahkan secara tegas antara **Tampilan (UI)**, **Alur Logika (Hooks/Controllers)**, **Akses Data (Repositories)**, dan **Fungsi Murni (Lib/Utils)**.
+   - Hindari *God Hook* atau *God Function* (satu fungsi/hook raksasa yang mengurus segalanya). Pecah menjadi sub-fungsi kecil lalu gabungkan di satu *Orchestrator*.
 
-
-================================================================================
-3. HIERARKI & MODULARITAS LOGIC (2 Tingkat Pemisahan)
-================================================================================
-Hindari membuat satu hook raksasa yang menangani terlalu banyak tugas (God Hook). 
-Pecah logika menjadi dua tingkatan:
-
-[A. Utility & Pure Functions (lib/ atau utils/) - Fungsi Kecil]
-- Tempatkan fungsi-fungsi pembantu (helper) yang bersifat murni (pure functions), 
-  tidak bergantung pada React state, dan dapat digunakan ulang (reusable).
-- Contoh: Konversi mata uang (formatCurrency), pemformatan tanggal, validasi 
-  input, atau kalkulasi matematika sederhana.
-
-[B. Modular Hooks & Composable Hooks (hooks/) - Fungsi Besar]
-- Jangan menggabungkan seluruh alur bisnis dalam satu file hook (misalnya 
-  menyatukan manajemen keranjang, kalkulasi total, dan panggilan API dalam satu 
-  useTransaction yang panjang).
-- Pecah hook besar menjadi beberapa sub-hooks berdasarkan tanggung jawab tunggal 
-  (Single Responsibility):
-  * useCartLogic          : Khusus manipulasi item keranjang
-  * usePriceCalculation   : Khusus kalkulasi diskon, pajak, dan subtotal
-  * useTransactionSubmit  : Khusus pengiriman data transaksi & penanganan response
-- Hook Utama (Orchestrator): Gabungkan sub-hooks tersebut ke dalam satu hook 
-  utama (misalnya useTransaction) sebagai pintu masuk tunggal bagi komponen UI.
-
-
-================================================================================
-4. AKSES DATA & ERROR HANDLING (repositories/ vs hooks/)
-================================================================================
-- Dilarang keras melakukan pemanggilan query database atau SDK secara langsung 
-  (contoh: supabase.from('products')) di dalam komponen UI maupun di dalam hooks.
-- Repository Layer (repositories/): Seluruh interaksi dengan database atau 
-  external API wajib diisolasi ke dalam folder ini (contoh: productRepository.ts, 
-  transactionRepository.ts). Repository hanya bertugas mengambil/mengirim data dan 
-  melempar error (throw error) jika gagal.
-- Hook Layer (hooks/): Bertugas memanggil fungsi yang disediakan oleh repository, 
-  menangkap error (try-catch), mengatur state isLoading dan error, lalu 
-  meneruskannya ke komponen UI agar sumber data mudah dipelihara (maintainable) 
-  dan diganti sewaktu-waktu tanpa mengubah logika UI.
-
-
-================================================================================
-5. STANDAR DOKUMENTASI & KOMENTAR KODE
-================================================================================
-- Setiap file wajib diawali dengan komentar path/nama file di baris paling atas.
-- Setiap fungsi atau blok logika utama wajib dilengkapi komentar ringkas yang 
-  menjelaskan tujuan/kegunaan fungsi tersebut sebelum deklarasi kodenya, agar 
-  pengembang lain dapat memahami alur kode dengan cepat.
-
-[Contoh Standar Penulisan di dalam Hook]
+### Standar Penulisan Komentar & Struktur Kode
+```javascript
 // hooks/useCart.js
 
 // Fungsi 1: Mengatur state buka/tutup modal keranjang belanja
@@ -97,45 +34,76 @@ const handleToggleCartModal = () => {
   setIsOpen((prev) => !prev);
 };
 
-// Fungsi 2: Mengambil dan memfilter daftar produk yang masuk ke keranjang
-const getCartItems = () => {
+// Fungsi 2: Mengambil dan memfilter daftar produk yang valid di dalam keranjang
+const getValidCartItems = (items) => {
   return items.filter((item) => item.quantity > 0);
 };
-================================================================================
+```
 
-================================================================================
-6. KEAMANAN & VALIDASI INPUT (Input Validation, Sanitization & Credentials)
-================================================================================
-- Wajib membuat fungsi validasi dan sanitasi kecil yang terisolasi di dalam 
-  folder `lib/` (misalnya `lib/validators.js` atau `lib/sanitizers.js`) untuk 
-  memverifikasi seluruh data masukan pengguna sebelum diproses oleh `hooks/` 
-  maupun dikirim ke `repositories/`.
+---
 
-- Validasi Format & Tipe Data Ketat:
-  * Email             : Wajib memverifikasi format email yang valid (memiliki 
-                        tanda `@`, domain yang sah, dan tanpa spasi ilegal).
-  * Numerik           : Input yang hanya menerima angka (umur, harga, stok, 
-                        jumlah item, nomor telepon) wajib dipastikan bertipe 
-                        angka murni; tolak atau bersihkan karakter string lain.
-  * Batas & Wajib Isi : Cek panjang karakter minimum/maksimum dan pastikan field 
-                        wajib tidak kosong atau hanya berisi spasi (`trim()`).
+## 2. Sepuluh (10) Pondasi Rekayasa Perangkat Lunak (Wajib Diterapkan)
 
-- Keamanan Kredensial & Password:
-  * Dilarang keras menyimpan password dalam bentuk teks biasa (plain text) ke 
-    dalam database maupun mencetaknya di log/console.
-  * Setiap input password wajib di-hash terlebih dahulu di sisi server (Server 
-    Actions / API Route / Auth Provider resmi seperti Supabase Auth) menggunakan 
-    algoritma hashing standar industri (bcrypt atau Argon2) sebelum disimpan.
-  * Terapkan validasi kekuatan minimum password (misal: minimal 8 karakter) 
-    di fungsi validator (`lib/validators.js`) sebelum dikirim ke server.
+Setiap pembangunan aplikasi atau fitur baru **WAJIB** berpijak pada 10 standar empiris berikut:
 
-- Perlindungan Terhadap Injeksi (SQL Injection & XSS / Script Injection):
-  * Sanitasi String (Anti-XSS) : Bersihkan atau escape tag HTML dan karakter 
-    berbahaya (`<`, `>`, `script`, `onerror`, `javascript:`) dari input teks 
-    sebelum disimpan atau ditampilkan kembali ke UI.
-  * Anti-SQL Injection         : Dilarang keras menyusun query SQL dengan 
-    menggabungkan string input pengguna secara mentah (string concatenation). 
-    Seluruh operasi database di `repositories/` wajib menggunakan Parameterized 
-    Queries atau Query Builder bawaan SDK resmi (seperti Supabase Client / 
-    Drizzle ORM) setelah data melewati fungsi validasi di `lib/`.
-================================================================================
+1. **Definisi Masalah & Kebutuhan Bisnis *(Standish Group CHAOS Report)***
+   - Ketidakjelasan kebutuhan adalah penyebab utama kegagalan proyek. Sebelum coding, pastikan tujuan bisnis, *user flow*, dan kriteria sukses (cek folder `PRD/`) sudah terdefinisi jelas. Jika ambigu, klarifikasi dulu.
+2. **Kontrak API & Skema Data Sejak Awal *(DORA — Loosely Coupled Architecture)***
+   - Tetapkan kontrak input/output API dan struktur data sebelum membangun UI atau backend agar antar-layanan tidak saling mengunci (*tightly coupled*) dan bisa dikembangkan paralel.
+3. **Architecture Decision Records / ADR *(ThoughtWorks Technology Radar)***
+   - Setiap keputusan teknis besar (pemilihan library, pola state, arsitektur) wajib dicatat alasannya beserta *trade-off* (kelebihan & risikonya) secara singkat agar tim di masa depan paham konteksnya.
+4. **Desain Basis Data Terukur & Terindeks *(System Performance & I/O Studies)***
+   - Bottleneck terbesar aplikasi berskala besar hampir selalu berasal dari I/O database. Pastikan query efisien, hindari *N+1 query*, dan terapkan indexing yang tepat (rujuk `DATABASE.MD`).
+5. **Otomatisasi CI/CD Sejak Hari Pertama *(State of DevOps Report)***
+   - Siapkan struktur proyek yang ramah *automated build, linter,* dan *deployment pipeline* sejak awal untuk menekan tingkat kegagalan perubahan (*change failure rate*).
+6. **Pengujian Otomatis pada Jalur Kritis *(Microsoft Research)***
+   - Deteksi bug di tahap awal menekan biaya perbaikan hingga puluhan kali lipat. Setiap logika kritis (kalkulasi uang, autentikasi, validasi, mutasi data) wajib disertai *unit/integration test* atau *assert self-check*.
+7. **Observabilitas Sebelum Rilis *(Google SRE Principles)***
+   - Bangun pencatatan (*structured logging*), *metrics*, dan pelacakan error (*tracing*) sejak awal agar akar masalah saat insiden dapat dilacak dalam hitungan menit. Dilarang menelan error secara diam-diam (`catch (e) {}` kosong).
+8. **Keamanan Zero Trust & Validasi Berlapis *(OWASP Top 10)***
+   - Jangan pernah memercayai input dari klien. Validasi dan sanitasi seluruh input di batas kepercayaan (*trust boundaries*), cegah XSS/SQL Injection, dan dilarang keras mengekspos kredensial/secret di kode atau log.
+9. **Toleransi Kegagalan & Pola Stabilitas *(Release It!)***
+   - Rancang mekanisme *timeout*, *retry* dengan *backoff*, *fallback UI*, dan isolasi kegagalan (*circuit breaker*) agar gangguan pada satu layanan eksternal tidak meruntuhkan seluruh aplikasi.
+10. **Peluncuran Bertahap *(Google & Meta Canary / Feature Flags)***
+    - Untuk fitur berisiko tinggi atau perubahan besar, gunakan *feature flags* atau rilis bertahap agar dampak bug terhadap pengguna akhir dapat diminimalkan dan mudah di-*rollback*.
+
+---
+
+## 3. Orkestrasi & Pemanfaatan Global Skills
+
+Anda memiliki akses ke berbagai *skills* yang terpasang di sistem. **Wajib** aktifkan dan gunakan skill sesuai fase pekerjaan berikut:
+
+| Fase Kerja | Skill yang Wajib Dipanggil | Tujuan & Cara Penggunaan |
+| :--- | :--- | :--- |
+| **Perencanaan & Efisiensi Kode** | `ponytail` | Mode *lazy senior dev*: selesaikan seluruh masalah dengan kode sesedikit mungkin, tanpa fitur titipan, tanpa abstraksi berlebihan, dan selalu akhiri dengan catatan risiko/hal yang dilewati. |
+| **Audit & Review Kode** | `ponytail-review`<br>`ponytail-audit`<br>`ponytail-debt`<br>`ponytail-gain` | Gunakan untuk menginspeksi *edge cases*, mendeteksi *technical debt*, mengaudit keamanan/kebocoran data, dan mencari peluang penyederhanaan kode. |
+| **Kualitas UI & Modern Web** | `modern-web-guidance` | Gunakan saat membangun antarmuka web modern agar mengikuti standar aksesibilitas, performa rendering, dan pola komponen terkini (selaras dengan `DESIGN.MD`). |
+| **Anti-Basa-Basi & Anti-Slop** | `AI-SLOP` / `UNSLOP` | Bersihkan kode dan teks dari pola generik khas AI (komentar klise, komponen *placeholder* malas, desain generik ungu-biru standar, atau abstraksi kosong tanpa fungsi nyata). |
+| **Efisiensi Token & Komunikasi** | `caveman`<br>`RTK` | Gunakan komunikasi padat, langsung ke inti (*to-the-point*), hemat token, dan fokus pada hasil eksekusi nyata tanpa pengantar bertele-tele. |
+| **Pencarian Kapabilitas** | `find-skills`<br>`ponytail-help` | Gunakan jika menemui kebutuhan spesifik yang belum tercakup oleh aturan standar untuk mencari skill yang paling relevan. |
+
+---
+
+## 4. Alur Eksekusi Wajib (Curator Workflow)
+
+Setiap kali menerima instruksi dari user, jalankan **4 Gerbang Eksekusi** ini secara berurutan:
+
+### Gerbang 1: Kurasi & Pemetaan Dampak (Sebelum Menulis Kode)
+1. **Baca Konteks:** Periksa file terkait dan aturan domain (`BACKEND.md`, `DATABASE.MD`, `DESIGN.MD`, `PRD/`).
+2. **Peta Jangkauan (*Blast Radius*):** Daftar semua file, pemanggil fungsi (*callers*), *test*, dan konfigurasi yang terdampak.
+3. **Verifikasi 10 Pondasi:** Pastikan kebutuhan bisnis, kontrak data, validasi keamanan, dan penanganan error sudah jelas. Jika ada bagian kritis yang ambigu, tanyakan secara ringkas sebelum eksekusi.
+
+### Gerbang 2: Eksekusi Presisi (Saat Menulis Kode)
+1. Terapkan prinsip **`ponytail`** + **`UNSLOP`**: tulis solusi paling ringkas, efektif, dan bersih tanpa kode sampah (*dead code*) atau *over-engineering*.
+2. Pastikan setiap file baru/diedit memiliki **header path** di baris 1, **komentar tujuan di setiap fungsi**, dan ukuran file **di bawah 200 baris**.
+3. Validasi seluruh input di layer `lib/` atau batas API sebelum menyentuh logika bisnis maupun database.
+
+### Gerbang 3: Verifikasi & Self-Check (Sebelum Selesai)
+1. **Uji Jalur Kritis:** Jalankan test yang ada atau buat verifikasi/assert kecil untuk memastikan logika baru berjalan benar termasuk pada *edge cases* (data kosong, null, gagal jaringan).
+2. **Audit Mandiri:** Pastikan tidak ada secret/API key yang bocor, tidak ada `console.log` sisa debugging, dan tidak ada pemanggilan database langsung di layer UI.
+
+### Gerbang 4: Laporan Penutup Singkat (Format Wajib)
+Akhiri setiap respons eksekusi dengan ringkasan padat (gaya `caveman` + `ponytail`):
+- **Perubahan Utama:** Daftar file yang dibuat/diubah beserta fungsinya (1 baris per file).
+- **Delegasi Aturan:** File aturan lain yang dirujuk (misal: `DESIGN.MD`, `BACKEND.md`).
+- **Catatan Risiko & Yang Dilewati *(Wajib Ponytail)*:** 1–2 baris tentang hal yang sengaja tidak dikerjakan (*out of scope*) dan risiko/batasan yang perlu diketahui user.
