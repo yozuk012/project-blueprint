@@ -1,0 +1,1842 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Sekar — Atelier Parfum Nusantara</title>
+<meta name="description" content="Extrait de parfum 28% konsentrat dari bahan Nusantara. Putar botolnya di atelier 3D, atur cahaya dan isi cairan, lalu bawa pulang." />
+<meta name="theme-color" content="#0E0A07" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+  :root{
+    --ink:14 10 7; --surface:23 16 11; --raise:34 23 16; --line:58 42 28;
+    --fg:245 235 218; --muted:169 151 129;
+    --gold:217 164 65; --amber:240 180 88; --ember:196 59 46; --flame:228 121 106;
+    --leaf:134 169 107; --sky:127 166 196;
+    --success:127 176 105; --warning:224 163 62; --danger:210 80 63;
+    --glow:.6; --grain:.055;
+  }
+  html.light{
+    --ink:238 230 216; --surface:248 243 234; --raise:231 220 202; --line:198 181 155;
+    --fg:43 32 23; --muted:101 83 64;
+    --gold:169 118 42; --amber:191 132 44; --ember:178 58 43; --flame:178 58 43;
+    --leaf:79 107 58; --sky:61 105 133;
+    --success:74 122 60; --warning:161 106 26; --danger:176 52 38;
+    --glow:.16; --grain:.02;
+  }
+  html{ scrollbar-gutter: stable; }
+  body{ overflow-x: clip; background: rgb(var(--ink)); }
+  ::selection{ background: rgb(var(--gold)/.3); }
+
+  /* ── Scrollbar dengan bahasa visual sendiri ───────────────── */
+  *{ scrollbar-width: thin; scrollbar-color: rgb(var(--gold)/.6) rgb(var(--surface)); }
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-track{ background: rgb(var(--surface)); border-left:1px solid rgb(var(--line)); }
+  ::-webkit-scrollbar-thumb{
+    background: linear-gradient(180deg, rgb(var(--gold)), rgb(var(--ember)));
+    border-radius:99px; border:2px solid rgb(var(--surface));
+  }
+  ::-webkit-scrollbar-thumb:hover{ background: rgb(var(--amber)); }
+  ::-webkit-scrollbar-corner{ background: rgb(var(--surface)); }
+
+  /* ── Fokus & sentuh ───────────────────────────────────────── */
+  :focus-visible{ outline:2px solid rgb(var(--amber)); outline-offset:3px; border-radius:4px; }
+  .tap{ min-height:48px; }
+  .skip{ position:fixed; top:8px; left:8px; z-index:120; transform:translateY(-160%); transition:transform .2s cubic-bezier(.16,1,.3,1); }
+  .skip:focus{ transform:translateY(0); }
+
+  /* ── Latar berlapis ───────────────────────────────────────── */
+  #ambient{ position:fixed; inset:0; z-index:0; pointer-events:none; opacity:var(--glow); }
+  .zone{ position:absolute; inset:0; opacity:0; transition:opacity 1.1s cubic-bezier(.65,0,.35,1); }
+  .zone.on{ opacity:1; }
+  .z-atelier{ background:
+    radial-gradient(60% 55% at 22% 28%, rgb(var(--amber)/.28), transparent 70%),
+    radial-gradient(50% 50% at 82% 72%, rgb(var(--ember)/.22), transparent 72%); }
+  .z-koleksi{ background:
+    radial-gradient(55% 50% at 78% 22%, rgb(var(--ember)/.24), transparent 70%),
+    radial-gradient(60% 60% at 12% 82%, rgb(var(--gold)/.22), transparent 72%); }
+  .z-kurva{ background:
+    radial-gradient(50% 55% at 30% 30%, rgb(var(--gold)/.24), transparent 70%),
+    radial-gradient(55% 50% at 80% 70%, rgb(var(--leaf)/.20), transparent 72%); }
+  .z-bahan{ background:
+    radial-gradient(60% 55% at 70% 30%, rgb(var(--leaf)/.24), transparent 70%),
+    radial-gradient(50% 50% at 18% 78%, rgb(var(--sky)/.18), transparent 72%); }
+  .z-penutup{ background:
+    radial-gradient(70% 60% at 50% 40%, rgb(var(--gold)/.26), transparent 72%),
+    radial-gradient(40% 40% at 85% 85%, rgb(var(--ember)/.20), transparent 72%); }
+  .drift{ animation: drift 46s ease-in-out infinite alternate; will-change: transform; }
+  @keyframes drift{ from{ transform:translate3d(-2%, -1%, 0) scale(1.02);} to{ transform:translate3d(3%, 2%, 0) scale(1.08);} }
+  .grain{
+    position:fixed; inset:0; z-index:1; pointer-events:none; opacity:var(--grain); mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ── Tipografi & ornamen deco ─────────────────────────────── */
+  .mask{ display:block; overflow:hidden; padding-bottom:.1em; }
+  .rule{ height:1px; background:linear-gradient(90deg, transparent, rgb(var(--gold)/.55) 18%, rgb(var(--ember)/.45) 55%, rgb(var(--leaf)/.4) 82%, transparent); }
+  .outline-type{ color:transparent; -webkit-text-stroke:1px rgb(var(--gold)/.65); }
+  .num{ font-variant-numeric: tabular-nums; }
+
+  /* ── Panggung 3D ──────────────────────────────────────────── */
+  #gl{ display:block; width:100%; height:100%; touch-action:pan-y; opacity:0; transition:opacity .7s cubic-bezier(.16,1,.3,1); cursor:grab; }
+  #gl.ready{ opacity:1; }
+  #gl.grabbing{ cursor:grabbing; }
+  #poster{ transition:opacity .6s cubic-bezier(.16,1,.3,1); transform-style:preserve-3d; will-change:transform; }
+  .stage-shell{ perspective:1200px; }
+
+  /* ── Range slider ─────────────────────────────────────────── */
+  input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; background:transparent; height:22px; cursor:pointer; }
+  input[type=range]::-webkit-slider-runnable-track{ height:4px; border-radius:99px;
+    background:linear-gradient(90deg, rgb(var(--gold)) var(--pct,50%), rgb(var(--line)) var(--pct,50%)); }
+  input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:16px; height:16px; margin-top:-6px; border-radius:50%;
+    background:rgb(var(--amber)); border:2px solid rgb(var(--ink)); box-shadow:0 0 0 1px rgb(var(--gold));
+    transition:transform .15s cubic-bezier(.16,1,.3,1); }
+  input[type=range]:hover::-webkit-slider-thumb{ transform:scale(1.12); }
+  input[type=range]:active::-webkit-slider-thumb{ transform:scale(1.25); }
+  input[type=range]::-moz-range-track{ height:4px; border-radius:99px; background:rgb(var(--line)); }
+  input[type=range]::-moz-range-progress{ height:4px; border-radius:99px; background:rgb(var(--gold)); }
+  input[type=range]::-moz-range-thumb{ width:14px; height:14px; border-radius:50%; background:rgb(var(--amber)); border:2px solid rgb(var(--ink)); }
+
+  /* ── Switch ───────────────────────────────────────────────── */
+  .sw{ width:42px; height:24px; border-radius:99px; background:rgb(var(--line)); position:relative; transition:background .18s cubic-bezier(.16,1,.3,1); flex:none; }
+  .sw::after{ content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%;
+    background:rgb(var(--muted)); transition:transform .2s cubic-bezier(.16,1,.3,1), background .2s; }
+  [aria-checked="true"] .sw{ background:rgb(var(--gold)/.35); }
+  [aria-checked="true"] .sw::after{ transform:translateX(18px); background:rgb(var(--amber)); }
+
+  /* ── Spotlight CTA ────────────────────────────────────────── */
+  .spot{ position:relative; overflow:hidden; isolation:isolate; }
+  .spot::before{ content:''; position:absolute; inset:-40%; z-index:-1; opacity:0; transition:opacity .2s ease;
+    background:radial-gradient(120px 120px at var(--mx,50%) var(--my,50%), rgb(255 255 255/.55), transparent 65%); }
+  @media (hover:hover) and (pointer:fine){ .spot:hover::before{ opacity:1; } }
+  .press{ transition:transform .14s cubic-bezier(.16,1,.3,1); }
+  .press:active{ transform:scale(.97); }
+
+  /* ── Kartu & bar ──────────────────────────────────────────── */
+  .card-img{ transition:transform .5s cubic-bezier(.16,1,.3,1); }
+  @media (hover:hover) and (pointer:fine){ .card:hover .card-img{ transform:scale(1.04); } }
+  .bar-fill{ transform-origin:left center; transition:transform .45s cubic-bezier(.16,1,.3,1); }
+  .chap{ transition:opacity .4s ease; opacity:.45; }
+  .chap.on{ opacity:1; }
+  .chap-rail{ transform-origin:top center; transform:scaleY(0); transition:transform .5s cubic-bezier(.16,1,.3,1); }
+  .chap.on .chap-rail{ transform:scaleY(1); }
+
+  /* ── Dialog ───────────────────────────────────────────────── */
+  dialog{ padding:0; border:0; background:rgb(var(--surface)); color:rgb(var(--fg)); }
+  dialog::backdrop{ background:rgb(var(--ink)/.75); backdrop-filter:blur(3px); }
+  #cart{ inset:0 0 0 auto; margin:0; width:min(430px,100%); max-width:100%; height:100dvh; max-height:100dvh; border-left:1px solid rgb(var(--line)); }
+  #detail{ inset:0; margin:auto; width:min(940px,calc(100% - 24px)); max-height:min(88dvh,860px); border:1px solid rgb(var(--line)); border-radius:6px; }
+  #cart[open]{ animation:sheetIn .32s cubic-bezier(.16,1,.3,1); }
+  #detail[open]{ animation:popIn .28s cubic-bezier(.16,1,.3,1); }
+  #cart.closing{ animation:sheetOut .22s cubic-bezier(.7,0,.84,0) forwards; }
+  #detail.closing{ animation:popOut .2s cubic-bezier(.7,0,.84,0) forwards; }
+  @keyframes sheetIn{ from{ transform:translateX(100%);} to{ transform:translateX(0);} }
+  @keyframes sheetOut{ from{ transform:translateX(0);} to{ transform:translateX(100%);} }
+  @keyframes popIn{ from{ opacity:0; transform:translateY(14px) scale(.98);} to{ opacity:1; transform:none;} }
+  @keyframes popOut{ from{ opacity:1; transform:none;} to{ opacity:0; transform:translateY(8px) scale(.985);} }
+  @media (max-width:640px){
+    #cart{ inset:auto 0 0 0; width:100%; height:auto; max-height:90dvh; border-left:0; border-top:1px solid rgb(var(--line)); border-radius:18px 18px 0 0; }
+    #cart[open]{ animation:upIn .32s cubic-bezier(.16,1,.3,1); }
+    #cart.closing{ animation:upOut .22s cubic-bezier(.7,0,.84,0) forwards; }
+    @keyframes upIn{ from{ transform:translateY(100%);} to{ transform:translateY(0);} }
+    @keyframes upOut{ from{ transform:translateY(0);} to{ transform:translateY(100%);} }
+  }
+
+  /* ── Toast, badge, spinner, akordeon ──────────────────────── */
+  .toast{ animation:toastIn .3s cubic-bezier(.16,1,.3,1); }
+  .toast.out{ animation:toastOut .22s cubic-bezier(.7,0,.84,0) forwards; }
+  @keyframes toastIn{ from{ opacity:0; transform:translateY(16px) scale(.96);} to{ opacity:1; transform:none;} }
+  @keyframes toastOut{ to{ opacity:0; transform:translateY(8px) scale(.97);} }
+  .pop{ animation:pop .35s cubic-bezier(.16,1,.3,1); }
+  @keyframes pop{ 0%{transform:scale(1);} 40%{transform:scale(1.35);} 100%{transform:scale(1);} }
+  .spin{ animation:spin 1s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+  details summary{ list-style:none; cursor:pointer; }
+  details summary::-webkit-details-marker{ display:none; }
+  details .chev{ transition:transform .25s cubic-bezier(.16,1,.3,1); }
+  details[open] .chev{ transform:rotate(180deg); }
+  details[open] .ans{ animation:ansIn .3s cubic-bezier(.16,1,.3,1); }
+  @keyframes ansIn{ from{ opacity:0; transform:translateY(-6px);} to{ opacity:1; transform:none;} }
+  .mq{ will-change:transform; }
+  .field-err{ display:none; }
+  .invalid .field-err{ display:flex; }
+  .invalid input, .invalid textarea{ border-color:rgb(var(--danger)); }
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
+    .chap{ opacity:1; }
+  }
+</style>
+</head>
+
+<body class="bg-ink text-fg font-sans antialiased selection:bg-gold/30">
+
+<a href="#atelier" class="skip rounded-full bg-gold px-5 py-3 text-sm font-medium text-ink">Lewati ke konten utama</a>
+
+<div id="ambient" aria-hidden="true">
+  <div class="zone z-atelier on drift" data-zone="atelier"></div>
+  <div class="zone z-koleksi" data-zone="koleksi"></div>
+  <div class="zone z-kurva" data-zone="kurva"></div>
+  <div class="zone z-bahan" data-zone="bahan"></div>
+  <div class="zone z-penutup" data-zone="penutup"></div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="fixed inset-x-0 top-0 z-50 h-[3px] bg-line/40" aria-hidden="true">
+  <div id="progress" class="h-full origin-left bg-gradient-to-r from-gold via-ember to-leaf" style="transform:scaleX(0)"></div>
+</div>
+
+<main class="relative z-10">
+
+  <!-- ══════════════ ATELIER 3D + SCROLLYTELLING ══════════════ -->
+  <section id="atelier" data-zone="atelier" class="scroll-mt-4">
+    <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-[1.618fr_1fr] lg:grid-rows-[auto_auto] lg:gap-x-12">
+
+        <!-- Panggung + kendali (sticky di desktop) -->
+        <div class="order-2 lg:order-none lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-0 lg:self-start lg:h-[100dvh] lg:py-6 flex flex-col gap-3">
+
+          <div class="stage-shell relative flex-1 min-h-[46dvh] lg:min-h-0 overflow-hidden rounded-sm border border-line bg-surface">
+            <span class="pointer-events-none absolute left-3 top-3 h-6 w-6 border-l border-t border-gold/50"></span>
+            <span class="pointer-events-none absolute right-3 top-3 h-6 w-6 border-r border-t border-gold/50"></span>
+            <span class="pointer-events-none absolute left-3 bottom-3 h-6 w-6 border-l border-b border-gold/50"></span>
+            <span class="pointer-events-none absolute right-3 bottom-3 h-6 w-6 border-r border-b border-gold/50"></span>
+
+            <canvas id="gl" tabindex="0" aria-label="Botol parfum tiga dimensi. Seret atau gunakan tombol panah untuk memutar, tombol plus dan minus untuk memperbesar."></canvas>
+
+            <!-- Poster / fallback -->
+            <div id="poster" class="absolute inset-0 grid place-items-center p-8">
+              <svg viewBox="0 0 220 320" class="h-full max-h-[340px] w-auto" role="img" aria-label="Ilustrasi botol parfum Sekar">
+                <defs>
+                  <linearGradient id="pgGlass" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="rgb(var(--fg))" stop-opacity=".18"/>
+                    <stop offset=".5" stop-color="rgb(var(--gold))" stop-opacity=".10"/>
+                    <stop offset="1" stop-color="rgb(var(--fg))" stop-opacity=".22"/>
+                  </linearGradient>
+                  <radialGradient id="pgGlow"><stop offset="0" stop-color="rgb(var(--amber))" stop-opacity=".35"/><stop offset="1" stop-color="rgb(var(--amber))" stop-opacity="0"/></radialGradient>
+                </defs>
+                <ellipse cx="110" cy="180" rx="105" ry="120" fill="url(#pgGlow)"/>
+                <rect x="86" y="18" width="48" height="42" rx="3" fill="rgb(var(--gold))"/>
+                <rect x="92" y="60" width="36" height="14" fill="rgb(var(--gold))" opacity=".7"/>
+                <path d="M60 74h100l14 26v190a8 8 0 0 1-8 8H54a8 8 0 0 1-8-8V100z" fill="url(#pgGlass)" stroke="rgb(var(--gold))" stroke-opacity=".55"/>
+                <path id="posterLiquid" d="M52 168h116v122a6 6 0 0 1-6 6H58a6 6 0 0 1-6-6z" fill="#C97A2B" opacity=".85"/>
+                <path d="M60 74l14 26v198M160 74l-14 26v198" stroke="rgb(var(--fg))" stroke-opacity=".18" fill="none"/>
+                <rect x="76" y="150" width="68" height="76" fill="none" stroke="rgb(var(--gold))" stroke-opacity=".8"/>
+                <rect x="80" y="154" width="60" height="68" fill="none" stroke="rgb(var(--gold))" stroke-opacity=".4"/>
+                <text x="110" y="182" text-anchor="middle" font-family="Marcellus, serif" font-size="17" fill="rgb(var(--gold))">SEKAR</text>
+                <text x="110" y="202" text-anchor="middle" font-family="Jost, sans-serif" font-size="8" fill="rgb(var(--fg))" opacity=".8">EXTRAIT DE PARFUM</text>
+                <text id="posterMl" x="110" y="216" text-anchor="middle" font-family="Jost, sans-serif" font-size="8" fill="rgb(var(--fg))" opacity=".6">50 ML</text>
+              </svg>
+            </div>
+
+            <!-- Overlay panggung -->
+            <div class="pointer-events-none absolute inset-0 flex flex-col justify-between p-5">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <p class="font-display text-xl leading-none tracking-[.22em] text-fg">SEKAR</p>
+                  <p class="mt-1 text-[11px] text-muted">Edisi Nusantara · Batch 07</p>
+                </div>
+                <div class="pointer-events-auto flex items-center gap-2">
+                  <span id="glStatus" class="hidden items-center gap-2 rounded-full border border-line bg-ink/80 px-3 py-1.5 text-[11px] text-muted sm:inline-flex">
+                    <i class="bi bi-arrow-repeat spin text-gold"></i> Menyiapkan atelier 3D
+                  </span>
+                  <button data-action="theme" class="tap grid h-11 w-11 place-items-center rounded-full border border-line bg-ink/80 text-gold press" aria-label="Ganti tema terang atau gelap">
+                    <i id="themeIcon" class="bi bi-sun text-base"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-end justify-between gap-3">
+                <span id="hint" class="rounded-full border border-line bg-ink/80 px-3 py-1.5 text-[11px] text-muted">
+                  <i class="bi bi-hand-index-thumb mr-1 text-gold"></i> Seret untuk memutar
+                </span>
+                <span class="text-right text-[11px] text-muted"><span id="stageName" class="text-fg">Cendana Senja</span> · <span id="stageMl" class="num">50</span> ml</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kendali atelier: selalu terlihat -->
+          <div class="shrink-0 rounded-sm border border-line bg-surface/90">
+            <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
+              <h2 class="flex items-center gap-2 text-sm font-medium text-fg"><i class="bi bi-sliders text-gold"></i> Kendali atelier</h2>
+              <div class="flex items-center gap-1">
+                <button data-action="reset" class="tap grid h-10 w-10 place-items-center rounded-full text-muted press hover:text-gold" title="Kembalikan setelan awal" aria-label="Kembalikan setelan awal"><i class="bi bi-arrow-counterclockwise"></i></button>
+                <button data-action="randomize" class="tap grid h-10 w-10 place-items-center rounded-full text-muted press hover:text-gold" title="Acak setelan" aria-label="Acak setelan"><i class="bi bi-shuffle"></i></button>
+                <button data-action="export" class="tap flex items-center gap-2 rounded-full border border-gold/50 px-3 text-xs text-gold press hover:bg-gold/10" title="Unduh tampilan saat ini"><i class="bi bi-download"></i> Unduh</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-x-5 gap-y-2 px-4 py-3 xl:grid-cols-3 lg:max-h-[30dvh] lg:overflow-y-auto">
+              <label class="block">
+                <span class="flex items-baseline justify-between text-[11px] text-muted">Isi cairan <b id="vFill" class="num font-medium text-gold">72%</b></span>
+                <input type="range" data-range="fill" min="20" max="95" step="1" value="72" aria-label="Isi cairan dalam persen" />
+              </label>
+              <label class="block">
+                <span class="flex items-baseline justify-between text-[11px] text-muted">Sudut cahaya <b id="vAngle" class="num font-medium text-gold">40°</b></span>
+                <input type="range" data-range="angle" min="0" max="360" step="1" value="40" aria-label="Sudut cahaya dalam derajat" />
+              </label>
+              <label class="block">
+                <span class="flex items-baseline justify-between text-[11px] text-muted">Intensitas <b id="vInt" class="num font-medium text-gold">1,0×</b></span>
+                <input type="range" data-range="intensity" min="20" max="200" step="1" value="100" aria-label="Intensitas cahaya" />
+              </label>
+              <label class="block">
+                <span class="flex items-baseline justify-between text-[11px] text-muted">Kilau <b id="vBloom" class="num font-medium text-gold">0,55</b></span>
+                <input type="range" data-range="bloom" min="0" max="120" step="1" value="55" aria-label="Kekuatan kilau bloom" />
+              </label>
+              <label class="block">
+                <span class="flex items-baseline justify-between text-[11px] text-muted">Kecepatan putar <b id="vSpeed" class="num font-medium text-gold">0,35</b></span>
+                <input type="range" data-range="speed" min="0" max="150" step="1" value="35" aria-label="Kecepatan putar otomatis" />
+              </label>
+              <label class="block">
+                <span class="flex items-baseline justify-between text-[11px] text-muted">Jarak kamera <b id="vZoom" class="num font-medium text-gold">1,0×</b></span>
+                <input type="range" data-range="zoom" min="70" max="160" step="1" value="100" aria-label="Jarak kamera" />
+              </label>
+              <label class="block col-span-2 xl:col-span-1">
+                <span class="text-[11px] text-muted">Kualitas render</span>
+                <select data-select="quality" class="mt-1 h-9 w-full rounded-sm border border-line bg-raise px-2 text-xs text-fg" aria-label="Kualitas render">
+                  <option value="hemat">Hemat · 1×</option>
+                  <option value="seimbang">Seimbang · 1,5×</option>
+                  <option value="tajam">Tajam · 2×</option>
+                </select>
+              </label>
+              <div class="col-span-2 flex flex-wrap items-center gap-x-5 gap-y-2 xl:col-span-2">
+                <button data-action="toggle" data-key="autoRotate" role="switch" aria-checked="true" class="flex items-center gap-2 text-[11px] text-muted"><span class="sw"></span> Putar otomatis</button>
+                <button data-action="toggle" data-key="atmosphere" role="switch" aria-checked="true" class="flex items-center gap-2 text-[11px] text-muted"><span class="sw"></span> Kabut &amp; debu</button>
+                <button data-action="toggle" data-key="label" role="switch" aria-checked="true" class="flex items-center gap-2 text-[11px] text-muted"><span class="sw"></span> Label emas</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!--_intro -->
+        <div class="order-1 lg:order-none lg:col-start-2 lg:row-start-1 flex min-h-[92dvh] flex-col justify-center py-14 lg:py-10">
+          <p class="flex items-center gap-3 text-sm text-muted"><span class="h-px w-8 bg-gold/70"></span> Atelier parfum · Yogyakarta</p>
+
+          <h1 class="mt-6 font-display text-[clamp(2.3rem,5.2vw,3.9rem)] leading-[1.06]">
+            <span class="mask"><span class="hw inline-block">Wangi Nusantara</span></span>
+            <span class="mask"><span class="hw inline-block">yang matang di kulit.</span></span>
+          </h1>
+
+          <p id="lead" class="mt-6 max-w-[46ch] text-[17px] leading-relaxed text-muted">
+            Extrait de parfum 28% konsentrat, dimaserasi enam minggu dan disaring dingin.
+            Putar botolnya, atur cahaya dan isi cairannya, lalu pilih ukuran yang cocok.
+          </p>
+
+          <div class="mt-8 flex flex-wrap gap-2" role="group" aria-label="Pilih varian aroma">
+            <button data-action="variant" data-id="cendana" class="varchip tap rounded-full border px-4 text-sm press">Cendana Senja</button>
+            <button data-action="variant" data-id="melati" class="varchip tap rounded-full border px-4 text-sm press">Melati Pukul Dua</button>
+            <button data-action="variant" data-id="tembakau" class="varchip tap rounded-full border px-4 text-sm press">Tembakau Bara</button>
+          </div>
+
+          <div class="mt-8 border-y border-line py-6">
+            <p class="text-xs text-muted">Varian terpilih</p>
+            <p id="heroName" class="mt-1 font-display text-3xl text-gold">Cendana Senja</p>
+            <p id="heroNotes" class="mt-2 text-sm text-muted">Cendana Sumba · Vanili Alahan · Kemenyan Toba</p>
+
+            <div class="mt-6 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p class="text-xs text-muted">Ukuran</p>
+                <div class="mt-2 flex gap-2" role="group" aria-label="Pilih ukuran botol">
+                  <button data-action="size" data-size="30" class="sizechip tap num rounded-sm border px-4 text-sm press">30 ml</button>
+                  <button data-action="size" data-size="50" class="sizechip tap num rounded-sm border px-4 text-sm press">50 ml</button>
+                  <button data-action="size" data-size="100" class="sizechip tap num rounded-sm border px-4 text-sm press">100 ml</button>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="text-xs text-muted">Harga</p>
+                <p id="heroPrice" class="num font-display text-3xl">Rp 780.000</p>
+              </div>
+            </div>
+
+            <button data-action="add-hero" class="spot press tap mt-6 flex w-full items-center justify-center gap-3 rounded-sm bg-gold px-6 font-medium text-ink">
+              <i class="bi bi-bag-plus text-lg"></i> Tambah ke keranjang
+            </button>
+            <button data-action="scroll" data-target="#piramida" class="press tap mt-2 flex w-full items-center justify-center gap-2 rounded-sm border border-line px-6 text-sm text-muted hover:text-fg">
+              Lihat piramida aroma <i class="bi bi-arrow-down-short text-lg"></i>
+            </button>
+          </div>
+
+          <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted">
+            <li class="flex items-center gap-2"><i class="bi bi-recycle text-leaf"></i> Isi ulang di atelier, potongan 15%</li>
+            <li class="flex items-center gap-2"><i class="bi bi-truck text-sky"></i> Kirim dari Yogyakarta, 2–4 hari</li>
+            <li class="flex items-center gap-2"><i class="bi bi-shield-check text-gold"></i> Tanpa pewarna sintetis</li>
+          </ul>
+        </div>
+
+        <!-- chapters -->
+        <div id="piramida" class="order-3 lg:order-none lg:col-start-2 lg:row-start-2 scroll-mt-4 pb-24">
+          <div class="rule mb-10"></div>
+          <p class="text-sm text-muted">Piramida aroma — gulir untuk mengikutienguapan tiap lapis. Botol di samping berputar mengikuti bacaan.</p>
+
+          <article class="chap on relative mt-10 pl-6 min-h-[70dvh] flex flex-col justify-center" data-chapter="0">
+            <span class="chap-rail absolute left-0 top-2 bottom-2 w-px bg-gold"></span>
+            <div class="flex items-baseline gap-4">
+              <span class="font-display text-4xl text-gold">I</span>
+              <div><h3 class="font-display text-2xl">Nota atas</h3><p class="text-xs text-muted">0–45 menit pertama</p></div>
+            </div>
+            <p class="mt-5 max-w-[44ch] leading-relaxed text-muted">Kesan pertama yang tajam dan cepat menguap. Bagian ini yang tercium saat botol baru dibuka dan semenit setelah disemprot.</p>
+            <ul class="mt-6 space-y-4" data-notes="top"></ul>
+          </article>
+
+          <article class="chap relative pl-6 min-h-[70dvh] flex flex-col justify-center" data-chapter="1">
+            <span class="chap-rail absolute left-0 top-2 bottom-2 w-px bg-ember"></span>
+            <div class="flex items-baseline gap-4">
+              <span class="font-display text-4xl text-flame">II</span>
+              <div><h3 class="font-display text-2xl">Nota tengah</h3><p class="text-xs text-muted">45 menit – 4 jam</p></div>
+            </div>
+            <p class="mt-5 max-w-[44ch] leading-relaxed text-muted">Jantung parfum. Muncul setelah alkohol menguap dan tinggal paling lama di ruang percakapan — inilah yang orang lain ingat.</p>
+            <ul class="mt-6 space-y-4" data-notes="heart"></ul>
+          </article>
+
+          <article class="chap relative pl-6 min-h-[70dvh] flex flex-col justify-center" data-chapter="2">
+            <span class="chap-rail absolute left-0 top-2 bottom-2 w-px bg-leaf"></span>
+            <div class="flex items-baseline gap-4">
+              <span class="font-display text-4xl text-leaf">III</span>
+              <div><h3 class="font-display text-2xl">Nota dasar</h3><p class="text-xs text-muted">4 – 12 jam</p></div>
+            </div>
+            <p class="mt-5 max-w-[44ch] leading-relaxed text-muted">Resin dan kayu berat yang menempel di kulit dan kain. Bagian ini yang masih terbaca di kerah bajukeesokan harinya.</p>
+            <ul class="mt-6 space-y-4" data-notes="base"></ul>
+          </article>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ MARQUEE BAHAN ══════════════ -->
+  <div class="relative overflow-hidden border-y border-line bg-surface/60 py-6" aria-hidden="true">
+    <div id="marquee" class="mq flex w-max items-center gap-10 font-display text-[clamp(1.4rem,3.4vw,2.6rem)] whitespace-nowrap"></div>
+  </div>
+
+  <!-- ══════════════ KOLEKSI ══════════════ -->
+  <section id="koleksi" data-zone="koleksi" class="scroll-mt-4 py-20 sm:py-28">
+    <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <h2 class="font-display text-[clamp(2rem,4vw,3rem)] leading-tight">Enam botol, satu rumah.</h2>
+          <p class="mt-3 max-w-[52ch] text-muted">Semua diracik di atelier yang sama dengan basis alkohol tebu dan maserasi enam minggu. Saring berdasarkan keluarga aroma.</p>
+        </div>
+        <p id="filterCount" class="num text-sm text-muted">6 parfum</p>
+      </div>
+
+      <div class="mt-8 flex flex-wrap gap-2" role="group" aria-label="Saring keluarga aroma">
+        <button data-action="filter" data-family="semua" class="fchip tap rounded-full border px-4 text-sm press">Semua</button>
+        <button data-action="filter" data-family="kayu" class="fchip tap rounded-full border px-4 text-sm press"><i class="bi bi-tree mr-1.5"></i>Kayu &amp; kulit</button>
+        <button data-action="filter" data-family="bunga" class="fchip tap rounded-full border px-4 text-sm press"><i class="bi bi-flower1 mr-1.5"></i>Bunga</button>
+        <button data-action="filter" data-family="rempah" class="fchip tap rounded-full border px-4 text-sm press"><i class="bi bi-fire mr-1.5"></i>Rempah &amp; amber</button>
+      </div>
+
+      <div id="grid" class="mt-10 grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+      <div id="gridEmpty" class="hidden mt-10 rounded-sm border border-dashed border-line p-12 text-center">
+        <i class="bi bi-droplet text-3xl text-muted"></i>
+        <p class="mt-4 font-display text-xl">Belum ada parfum di keluarga ini</p>
+        <p class="mt-2 text-sm text-muted">Coba keluarga aroma lain untuk melihat koleksi yang tersedia.</p>
+        <button data-action="filter" data-family="semua" class="press tap mt-6 rounded-full border border-gold px-5 text-sm text-gold">Tampilkan semua</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ KURVA PENGUAPAN ══════════════ -->
+  <section id="kurva" data-zone="kurva" class="scroll-mt-4 border-y border-line bg-surface/50 py-20 sm:py-28">
+    <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+      <h2 class="font-display text-[clamp(2rem,4vw,3rem)] leading-tight">Kurva penguapan</h2>
+      <p class="mt-3 max-w-[54ch] text-muted">Geser penanda jam untuk melihat lapis mana yang sedang dominan di kulit. Model ini memakai kecepatan uap tiap kelompok bahan pada suhu kulit 32°C.</p>
+      <div class="mt-8 grid items-stretch gap-10 lg:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)]">
+          <div class="min-w-0 rounded-sm border border-line bg-ink/40 p-4 sm:p-6">
+            <svg id="chart" viewBox="0 0 720 280" class="w-full" role="img" aria-label="Grafik intensitas nota atas, tengah, dan dasar selama dua belas jam"></svg>
+            <div class="mt-4 flex flex-wrap items-center gap-4">
+              <label class="min-w-[220px] flex-1">
+                <span class="flex items-baseline justify-between text-xs text-muted">Jam setelah semprot <b id="vHour" class="num text-gold">1,5 jam</b></span>
+                <input type="range" id="hour" min="0" max="12" step="0.1" value="1.5" aria-label="Jam setelah penyemprotan" />
+              </label>
+              <button data-action="respray" class="press tap rounded-full border border-line px-4 text-xs text-muted hover:text-gold"><i class="bi bi-arrow-clockwise mr-1.5"></i>Semprot ulang</button>
+            </div>
+          </div>
+
+          <div class="min-w-0 rounded-sm border border-line bg-raise/60 p-6">
+            <p class="text-xs text-muted">Yang paling terasa sekarang</p>
+            <p id="dominant" class="mt-2 font-display text-2xl text-gold">Melati Ganjuran</p>
+            <p id="dominantDesc" class="mt-2 text-sm leading-relaxed text-muted"></p>
+
+            <div class="mt-6 space-y-4" id="readout"></div>
+
+            <div class="mt-6 border-t border-line pt-5">
+              <div class="flex items-baseline justify-between text-xs text-muted"><span>Jejak aroma (sillage)</span><b id="vSillage" class="num text-fg">62%</b></div>
+              <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
+                <div id="sillageBar" class="bar-fill h-full w-full bg-gradient-to-r from-gold via-ember to-leaf" style="transform:scaleX(.62)"></div>
+              </div>
+              <p id="sillageTip" class="mt-3 text-xs leading-relaxed text-muted"></p>
+            </div>
+          </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ BAHAN ══════════════ -->
+  <section id="bahan" data-zone="bahan" class="scroll-mt-4 py-20 sm:py-28">
+    <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+      <div class="grid gap-10 lg:grid-cols-[1fr_1.618fr]">
+        <div class="lg:sticky lg:top-8 lg:self-start">
+          <div class="relative overflow-hidden rounded-sm border border-line">
+            <img id="craftImg" src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=900&q=70"
+                 srcset="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=600&q=70 600w, https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1000&q=70 1000w"
+                 sizes="(min-width:64rem) 38vw, 100vw" width="900" height="1125" alt="Kanopi hutan tempat bahan kayu dan resin dikumpulkan"
+                 class="aspect-[4/5] w-full object-cover" loading="lazy" decoding="async" />
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent"></div>
+            <p class="absolute bottom-4 left-4 right-4 text-xs text-fg/80">Bahan baku dikumpulkan dari lima daerah, lalu disuling kecil-kecilan per batch 40 liter.</p>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="font-display text-[clamp(2rem,4vw,3rem)] leading-tight">Lima bahan, lima daerah.</h2>
+          <p class="mt-3 max-w-[54ch] text-muted">Kami menyebut asal bahan di setiap botol supaya kamu tahu apa yang sedang kamu pakai — dan siapa yang menanamnya.</p>
+          <ul id="craftList" class="mt-10 divide-y divide-line border-y border-line"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ RITUAL + FAQ ══════════════ -->
+  <section id="ritual" data-zone="bahan" class="scroll-mt-4 border-t border-line py-20 sm:py-28">
+    <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+      <div class="grid gap-12 lg:grid-cols-2">
+        <div>
+          <h2 class="font-display text-[clamp(1.8rem,3.4vw,2.6rem)]">Tiga langkah memakai extrait</h2>
+          <ol class="mt-8 space-y-6">
+            <li class="flex gap-5">
+              <span class="grid h-11 w-11 flex-none place-items-center rounded-full border border-gold/60 font-display text-gold">1</span>
+              <div><h3 class="font-medium">Semprot 12–15 cm dari kulit</h3><p class="mt-1 text-sm leading-relaxed text-muted">Dua semprot cukup: satu di nadi leher, satu di pergelangan. Extrait 28% jauh lebih pekat daripada eau de parfum biasa.</p></div>
+            </li>
+            <li class="flex gap-5">
+              <span class="grid h-11 w-11 flex-none place-items-center rounded-full border border-gold/60 font-display text-gold">2</span>
+              <div><h3 class="font-medium">Biarkan mengering, jangan digosok</h3><p class="mt-1 text-sm leading-relaxed text-muted">Menggosok pergelangan memecah molekul nota atas sehingga pala dan bergamot hilang dalam sepuluh menit.</p></div>
+            </li>
+            <li class="flex gap-5">
+              <span class="grid h-11 w-11 flex-none place-items-center rounded-full border border-gold/60 font-display text-gold">3</span>
+              <div><h3 class="font-medium">Simpan di bawah 25°C</h3><p class="mt-1 text-sm leading-relaxed text-muted">Jauhkan dari jendela dan kamar mandi. Botol kaca gelap kami menahan sinar UV, tapi panas tetap mempercepat oksidasi.</p></div>
+            </li>
+          </ol>
+        </div>
+
+        <div>
+          <h2 class="font-display text-[clamp(1.8rem,3.4vw,2.6rem)]">Pertanyaan yang sering masuk</h2>
+          <div class="mt-8 divide-y divide-line border-y border-line" id="faq"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ PENUTUP ══════════════ -->
+  <section id="penutup" data-zone="penutup" class="scroll-mt-4 py-20 sm:py-28">
+    <div class="mx-auto max-w-[900px] px-4 sm:px-6">
+      <div class="relative rounded-sm border border-gold/40 bg-surface/70 px-6 py-14 text-center sm:px-14">
+        <svg viewBox="0 0 120 46" class="mx-auto mb-8 h-10 w-28 text-gold" aria-hidden="true">
+          <g stroke="currentColor" fill="none" stroke-width="1">
+            <path d="M60 44V10M60 44L38 16M60 44l22-28M60 44L16 24M60 44l44-20M60 44L2 34M60 44l58-10"/>
+            <circle cx="60" cy="6" r="3" fill="currentColor" stroke="none"/>
+            <path d="M8 44h104" stroke-opacity=".5"/>
+          </g>
+        </svg>
+        <h2 class="font-display text-[clamp(1.9rem,4vw,3rem)] leading-tight">Batch berikutnya dibuka Januari.</h2>
+        <p class="mx-auto mt-4 max-w-[48ch] text-muted">Setiap batch hanya 120 botol karena penyulingan kami kecil. Tinggalkan surel supaya kamu dapat kabar sebelum etalase dibuka untuk umum.</p>
+
+        <form id="news" novalidate class="mx-auto mt-8 flex max-w-[460px] flex-col gap-3 sm:flex-row">
+          <div class="flex-1 text-left">
+            <label for="newsEmail" class="sr-only">Alamat surel</label>
+            <input id="newsEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="nama@surel.com"
+                   class="h-12 w-full rounded-sm border border-line bg-ink px-4 text-base text-fg placeholder:text-muted/70" aria-describedby="newsErr" />
+            <p id="newsErr" class="field-err mt-2 items-center gap-1.5 text-xs text-danger"><i class="bi bi-exclamation-circle"></i><span></span></p>
+          </div>
+          <button type="submit" class="press tap h-12 rounded-sm bg-gold px-6 font-medium text-ink">Kirim kabar batch</button>
+        </form>
+        <p id="newsOk" class="hidden mt-4 items-center justify-center gap-2 text-sm text-success" role="status"></p>
+
+        <button data-action="scroll" data-target="#atelier" class="press tap mt-8 inline-flex items-center gap-2 rounded-full border border-line px-5 text-sm text-muted hover:text-gold">
+          <i class="bi bi-arrow-up-short text-lg"></i> Kembali ke atelier
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="relative z-10 border-t border-line bg-surface/60">
+  <div class="mx-auto max-w-[1400px] px-4 py-14 sm:px-6 lg:px-8">
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.618fr_1fr_1fr]">
+      <div>
+        <p class="font-display text-2xl tracking-[.22em]">SEKAR</p>
+        <p class="mt-3 max-w-[40ch] text-sm leading-relaxed text-muted">Atelier parfum kecil di Yogyakarta. Racikan extrait de parfum dengan bahan kayu, bunga, dan rempah Nusantara.</p>
+        <p class="mt-4 text-xs leading-relaxed text-muted/80">Seluruh nama merek, harga, alamat, dan klaim pada halaman ini adalah <b class="text-fg/80">data contoh</b> untuk prototipe antarmuka.</p>
+      </div>
+      <div>
+        <h2 class="text-sm font-medium">Jelajahi</h2>
+        <ul class="mt-4 space-y-2 text-sm text-muted">
+          <li><button data-action="scroll" data-target="#atelier" class="press hover:text-gold">Atelier 3D</button></li>
+          <li><button data-action="scroll" data-target="#koleksi" class="press hover:text-gold">Koleksi</button></li>
+          <li><button data-action="scroll" data-target="#kurva" class="press hover:text-gold">Kurva penguapan</button></li>
+          <li><button data-action="scroll" data-target="#bahan" class="press hover:text-gold">Asal bahan</button></li>
+          <li><button data-action="scroll" data-target="#ritual" class="press hover:text-gold">Tanya jawab</button></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="text-sm font-medium">Kredit</h2>
+        <ul class="mt-4 space-y-2 text-sm text-muted">
+          <li>Foto contoh: <a href="https://unsplash.com" target="_blank" rel="noopener noreferrer" class="text-gold underline underline-offset-4">Unsplash</a></li>
+          <li>Ikon: Bootstrap Icons 1.11.3</li>
+          <li>3D: Three.js r160 · Animasi: GSAP 3.12.5</li>
+          <li>Huruf: Marcellus &amp; Jost</li>
+        </ul>
+      </div>
+    </div>
+    <div class="rule mt-12"></div>
+    <p class="mt-6 text-xs text-muted">© 2026 Sekar Atelier — prototipe antarmuka, bukan toko yang bertransaksi nyata.</p>
+  </div>
+</footer>
+
+<!-- Aksi mengambang (bukan navbar) -->
+<div class="fixed bottom-5 right-4 z-40 flex flex-col gap-3" style="padding-bottom:env(safe-area-inset-bottom)">
+  <button id="toTop" data-action="scroll" data-target="#atelier" class="press grid h-12 w-12 place-items-center rounded-full border border-line bg-surface text-muted opacity-0 pointer-events-none transition-opacity duration-300 hover:text-gold" aria-label="Kembali ke atas">
+    <i class="bi bi-arrow-up"></i>
+  </button>
+  <button data-action="open-cart" class="press relative grid h-14 w-14 place-items-center rounded-full bg-gold text-ink shadow-lg shadow-black/30" aria-label="Buka keranjang">
+    <i class="bi bi-bag text-xl"></i>
+    <span id="badge" class="num absolute -right-1 -top-1 hidden h-6 min-w-6 place-items-center rounded-full border-2 border-ink bg-ember px-1 text-[11px] font-semibold text-fg">0</span>
+  </button>
+</div>
+
+<dialog id="cart" aria-label="Keranjang belanja"></dialog>
+<dialog id="detail" aria-label="Detail parfum"></dialog>
+
+<div id="toasts" class="pointer-events-none fixed bottom-24 left-1/2 z-[60] flex w-[min(420px,calc(100%-24px))] -translate-x-1/2 flex-col gap-2" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   1. TOKEN, DATA & STORE
+   ══════════════════════════════════════════════════════════════ */
+tailwind.config = {
+  theme: { extend: {
+    colors: {
+      ink:'rgb(var(--ink) / <alpha-value>)', surface:'rgb(var(--surface) / <alpha-value>)',
+      raise:'rgb(var(--raise) / <alpha-value>)', line:'rgb(var(--line) / <alpha-value>)',
+      fg:'rgb(var(--fg) / <alpha-value>)', muted:'rgb(var(--muted) / <alpha-value>)',
+      gold:'rgb(var(--gold) / <alpha-value>)', amber:'rgb(var(--amber) / <alpha-value>)',
+      ember:'rgb(var(--ember) / <alpha-value>)', flame:'rgb(var(--flame) / <alpha-value>)',
+      leaf:'rgb(var(--leaf) / <alpha-value>)', sky:'rgb(var(--sky) / <alpha-value>)',
+      success:'rgb(var(--success) / <alpha-value>)', warning:'rgb(var(--warning) / <alpha-value>)',
+      danger:'rgb(var(--danger) / <alpha-value>)'
+    },
+    fontFamily:{ display:['Marcellus','Georgia','serif'], sans:['Jost','ui-sans-serif','system-ui','sans-serif'] }
+  }}
+};
+</script>
+
+<script>
+(function(){
+"use strict";
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HAS_GSAP = typeof window.gsap !== 'undefined';
+const $  = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rupiah = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n).replace(/\s/g,' ');
+const dec = (n,d)=> n.toFixed(d===undefined?1:d).replace('.',',');
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+/* ── Data produk (data contoh) ─────────────────────────────── */
+const IMG = id => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=70`;
+const PRODUCTS = [
+  { id:'cendana', name:'Cendana Senja', family:'kayu', base:780000, liquid:'#C97A2B', glass:'#E8C79A', accent:'gold',
+    img:IMG('photo-1541643600914-78b084683601'), aspect:'aspect-[4/5]', atelier:true, badge:'Paling dicari',
+    tagline:'Kayu susu yang hangat, ditutup vanili gelap dan asap kemenyan.',
+    story:'Diracik dari cendana Sumba yang disuling 72 jam. Enam minggu maserasi membuat sisi tajam kayu melunak menjadi manis susu, lalu kemenyan Toba memberi jejak asap tipis di jam kedelapan.',
+    notes:{ top:[['Pala Banda',32],['Bergamot Calabria',26],['Lada putih',14]],
+            heart:[['Melati Ganjuran',44],['Cengkeh Ternate',30],['Kayu manis',18]],
+            base:[['Cendana Sumba',58],['Vanili Alahan',36],['Kemenyan Toba',24]] } },
+  { id:'melati', name:'Melati Pukul Dua', family:'bunga', base:740000, liquid:'#DCCE86', glass:'#EFE6C4', accent:'leaf',
+    img:IMG('photo-1594035910387-fea47794261f'), aspect:'aspect-square', atelier:true, badge:'',
+    tagline:'Melati yang dipetik malam, dipotong sereh dan jeruk nipis.',
+    story:'Melati gambir dipetik pukul dua dini hari saat indolnya paling tinggi. Sereh wangi menahan sisi berat bunga supaya tetap terbaca segar sampai jam keempat.',
+    notes:{ top:[['Sereh wangi',34],['Jeruk nipis',28],['Daun violet',12]],
+            heart:[['Melati gambir',52],['Sedap malam',34],['Kantil',20]],
+            base:[['Nilam Sulawesi',40],['Musk putih',30],['Cendana',22]] } },
+  { id:'tembakau', name:'Tembakau Bara', family:'rempah', base:860000, liquid:'#8E3A22', glass:'#D9A98A', accent:'ember',
+    img:IMG('photo-1592945403244-b3fbafd7f539'), aspect:'aspect-[4/3]', atelier:true, badge:'Edisi 120 botol',
+    tagline:'Daun tembakau Temanggung, lada hitam, dan amber kering.',
+    story:'Tembakau direndam dalam alkohol tebu selama delapan minggu. Hasilnya manis-kering seperti daun di jemuran siang, dengan lada hitam yang menyala di sepuluh menit pertama.',
+    notes:{ top:[['Lada hitam',36],['Kayu manis',24],['Kapulaga',16]],
+            heart:[['Tembakau Temanggung',56],['Akor kulit',32],['Cengkeh',18]],
+            base:[['Amber kering',48],['Nilam',34],['Tonka',28]] } },
+  { id:'nilam', name:'Hujan Nilam', family:'kayu', base:690000, liquid:'#5E7A46', glass:'#C6D3AE', accent:'leaf',
+    img:IMG('photo-1615634260167-c8cdede054de'), aspect:'aspect-square', atelier:false, badge:'',
+    tagline:'Nilam basah, tanah setelah hujan, dan sedikit vetiver.',
+    story:'Nilam Sulawesi Tengah yang difermentasi tujuh hari memberi sisi tanah basah. Vetiver Haiti menahan aroma supaya tidak berubah menjadi jamur.',
+    notes:{ top:[['Bergamot',30],['Daun basah',22],['Jahe',14]],
+            heart:[['Vetiver Haiti',42],['Geranium',26],['Cengkeh',16]],
+            base:[['Nilam Sulawesi',62],['Oakmoss',30],['Musk',20]] } },
+  { id:'kopi', name:'Kopi Gayo Pagi', family:'rempah', base:720000, liquid:'#6B4326', glass:'#D6B392', accent:'ember',
+    img:IMG('photo-1587017539504-67cfbddac569'), aspect:'aspect-[4/5]', atelier:false, badge:'',
+    tagline:'Kopi Gayo sangrai sedang, susu oat, dan gula aren.',
+    story:'Ekstraksi CO2 kopi Gayo menangkap aroma sangrai tanpa rasa pahit. Gula aren dan tonka memberi manis yang tinggal di jam keenam.',
+    notes:{ top:[['Kulit jeruk',28],['Kapulaga',22],['Aldehid',12]],
+            heart:[['Kopi Gayo',50],['Susu oat',28],['Kayu manis',16]],
+            base:[['Gula aren',44],['Tonka',32],['Vanili',26]] } },
+  { id:'kantil', name:'Sekar Kantil', family:'bunga', base:760000, liquid:'#E0B7A0', glass:'#F2DACB', accent:'gold',
+    img:IMG('photo-1541643600914-78b084683601'), aspect:'aspect-[4/3]', atelier:false, badge:'',
+    tagline:'Kantil dan mawar Jawa di atas bedak beras dan kayu putih.',
+    story:'Kantil dari Ganjuran dipakai bersama mawar lokal untuk memberi sisi bedak yang klasik, lalu kayu putih menjaga akhirnya tetap bersih.',
+    notes:{ top:[['Mawar Jawa',32],['Pir',20],['Bergamot',18]],
+            heart:[['Kantil',48],['Iris',30],['Ylang',20]],
+            base:[['Bedak beras',40],['Cendana',34],['Benzoin',26]] } }
+];
+PRODUCTS.forEach(p=>{ p.prices = { 30:Math.round(p.base*.66/10000)*10000, 50:p.base, 100:Math.round(p.base*1.65/10000)*10000 }; });
+const BY_ID = Object.fromEntries(PRODUCTS.map(p=>[p.id,p]));
+const FAMILY = { kayu:{label:'Kayu & kulit', color:'leaf', icon:'bi-tree'}, bunga:{label:'Bunga', color:'gold', icon:'bi-flower1'}, rempah:{label:'Rempah & amber', color:'ember', icon:'bi-fire'} };
+
+const CRAFT = [
+  ['Cendana','Sumba, Nusa Tenggara Timur','Disuling 72 jam dari kayu jantung berusia 25 tahun. Satu pohon menghasilkan 1,8 kg minyak.'],
+  ['Nilam','Parigi Moutong, Sulawesi Tengah','Daun difermentasi tujuh hari sebelum disuling untuk memunculkan sisi tanah basah.'],
+  ['Vanili','Alahan Panjang, Sumatera Barat','Polong dikuring 4 bulan, diekstraksi dingin agar sisi kayu dan kulitnya tidak hilang.'],
+  ['Pala','Banda Neira, Maluku','Biji pala diparut segar per batch; memberi bukaan pedas-manis pada menit pertama.'],
+  ['Melati','Ganjuran, Bantul, Yogyakarta','Dipetik pukul 02.00–04.00 saat kadar indol paling tinggi, langsung diekstraksi pagi harinya.']
+];
+const FAQ = [
+  ['Berapa lama wanginya bertahan?','Extrait 28% bertahan 9–12 jam di kulit dan 2–3 hari di kain. Nota dasar seperti cendana dan nilam masih terbaca setelah mandi; nota atas memang hilang dalam 45 menit pertama dan itu normal.'],
+  ['Apakah botolnya bisa diisi ulang?','Bisa. Botol 50 ml dan 100 ml memakai leher ulir, bukan segel press. Bawa botol kosong ke atelier dan kami isi ulang dengan potongan 15% dari harga botol baru.'],
+  ['Bagaimana cara menyimpan yang benar?','Simpan tegak pada suhu 15–25°C, jauh dari sinar matahari langsung dan kamar mandi. Perubahan warna cairan menjadi lebih gelap seiring waktu adalah oksidasi wajar dan justru membuat aroma lebih bulat.'],
+  ['Apakah aman untuk kulit sensitif?','Kami tidak memakai pewarna sintetis dan memakai alkohol tebufood grade. Tetap lakukan uji tempel: satu semprot di lengan bagian dalam, tunggu 24 jam. Bila muncul kemerahan, hentikan pemakaian.']
+];
+
+/* ── Store ─────────────────────────────────────────────────── */
+const DEFAULTS = { variant:'cendana', size:50, fill:72, angle:40, intensity:100, bloom:55, speed:35,
+                   zoom:100, quality:(window.innerWidth<1024?'hemat':'seimbang'), autoRotate:true, atmosphere:true, label:true };
+const Store = {
+  state: Object.assign({}, DEFAULTS),
+  motion: { scroll:0, chapter:0 },
+  cart: [], filter:'semua', theme:'dark',
+  listeners: new Set(),
+  set(patch){ Object.assign(this.state, patch); this.listeners.forEach(f=>f(this.state, patch)); },
+  sub(f){ this.listeners.add(f); f(this.state, this.state); }
+};
+window.SEKAR = Store;
+
+function load(key, fb){ try{ const v = localStorage.getItem(key); return v? JSON.parse(v) : fb; }catch(e){ return fb; } }
+function save(key, v){ try{ localStorage.setItem(key, JSON.stringify(v)); }catch(e){} }
+Store.cart = load('sekar.cart.v1', []).filter(i=>BY_ID[i.id] && [30,50,100].includes(i.size));
+Store.theme = load('sekar.theme.v1', window.matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark');
+
+/* ── Tema ──────────────────────────────────────────────────── */
+function applyTheme(){
+  document.documentElement.classList.toggle('light', Store.theme==='light');
+  $('#themeIcon').className = 'bi ' + (Store.theme==='light' ? 'bi-moon-stars' : 'bi-sun') + ' text-base';
+  const meta = $('meta[name=theme-color]'); if(meta) meta.setAttribute('content', Store.theme==='light' ? '#F6EFE3':'#0E0A07');
+  save('sekar.theme.v1', Store.theme);
+}
+applyTheme();
+
+/* ══════════════════════════════════════════════════════════════
+   2. TOAST
+   ══════════════════════════════════════════════════════════════ */
+const toasts = $('#toasts');
+function toast(msg, opts){
+  opts = opts||{};
+  while(toasts.children.length>2) toasts.firstElementChild.remove();
+  const el = document.createElement('div');
+  el.className = 'toast pointer-events-auto flex items-center gap-3 rounded-full border border-line bg-raise/95 px-4 py-3 text-sm shadow-xl shadow-black/30 backdrop-blur-sm';
+  el.innerHTML = `<i class="bi ${opts.icon||'bi-check-circle-fill'} text-${opts.tone||'gold'}"></i><span class="flex-1">${esc(msg)}</span>`;
+  let timer;
+  const close = ()=>{ clearTimeout(timer); el.classList.add('out'); setTimeout(()=>el.remove(), 240); };
+  if(opts.action){
+    const b = document.createElement('button');
+    b.className='press rounded-full border border-gold/60 px-3 py-1 text-xs font-medium text-gold';
+    b.textContent = opts.action.label;
+    b.addEventListener('click', ()=>{ opts.action.fn(); close(); });
+    el.appendChild(b);
+  }
+  const x = document.createElement('button');
+  x.className='press grid h-7 w-7 place-items-center rounded-full text-muted hover:text-fg';
+  x.setAttribute('aria-label','Tutup pemberitahuan'); x.innerHTML='<i class="bi bi-x-lg text-xs"></i>';
+  x.addEventListener('click', close); el.appendChild(x);
+  toasts.appendChild(el);
+  timer = setTimeout(close, opts.action? 7000 : 4200);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   3. RENDER PRODUK & KENDALI
+   ══════════════════════════════════════════════════════════════ */
+const NOTE_LABEL = { top:'Nota atas', heart:'Nota tengah', base:'Nota dasar' };
+const NOTE_COLOR = { top:'gold', heart:'ember', base:'leaf' };
+
+function renderProduct(){
+  const p = BY_ID[Store.state.variant], size = Store.state.size;
+  $('#heroName').textContent = p.name;
+  $('#heroNotes').textContent = p.notes.base.map(n=>n[0]).join(' · ');
+  $('#heroPrice').textContent = rupiah(p.prices[size]);
+  $('#stageName').textContent = p.name;
+  $('#stageMl').textContent = size;
+  $('#posterLiquid').setAttribute('fill', p.liquid);
+  $('#posterMl').textContent = size + ' ML';
+
+  $$('.varchip').forEach(b=>{
+    const on = b.dataset.id===p.id;
+    b.className = 'varchip tap rounded-full border px-4 text-sm press ' + (on ? 'border-gold bg-gold/15 text-gold' : 'border-line text-muted hover:text-fg');
+    b.setAttribute('aria-pressed', on);
+  });
+  $$('.sizechip').forEach(b=>{
+    const on = +b.dataset.size===size;
+    b.className = 'sizechip tap num rounded-sm border px-4 text-sm press ' + (on ? 'border-gold bg-gold/15 text-gold' : 'border-line text-muted hover:text-fg');
+    b.setAttribute('aria-pressed', on);
+  });
+
+  ['top','heart','base'].forEach(k=>{
+    const ul = $(`[data-notes="${k}"]`); if(!ul) return;
+    ul.innerHTML = p.notes[k].map(n=>`
+      <li>
+        <div class="flex items-baseline justify-between gap-4 text-sm">
+          <span>${esc(n[0])}</span><span class="num text-xs text-muted">${n[1]}%</span>
+        </div>
+        <div class="mt-1.5 h-[3px] overflow-hidden rounded-full bg-line">
+          <div class="bar-fill h-full w-full bg-${NOTE_COLOR[k]}" style="transform:scaleX(${n[1]/100})"></div>
+        </div>
+      </li>`).join('');
+  });
+  buildChart(); updateHour();
+}
+
+function syncControls(){
+  const s = Store.state;
+  const vals = { fill:s.fill, angle:s.angle, intensity:s.intensity, bloom:s.bloom, speed:s.speed, zoom:s.zoom };
+  $$('[data-range]').forEach(r=>{
+    const k=r.dataset.range; if(vals[k]===undefined) return;
+    r.value = vals[k];
+    r.style.setProperty('--pct', ((vals[k]-r.min)/(r.max-r.min)*100)+'%');
+  });
+  $('#vFill').textContent = s.fill+'%';
+  $('#vAngle').textContent = s.angle+'°';
+  $('#vInt').textContent = dec(s.intensity/100)+'×';
+  $('#vBloom').textContent = dec(s.bloom/100,2);
+  $('#vSpeed').textContent = dec(s.speed/100,2);
+  $('#vZoom').textContent = dec(s.zoom/100)+'×';
+  const q = $('[data-select="quality"]'); if(q) q.value = s.quality;
+  $$('[data-action="toggle"]').forEach(b=> b.setAttribute('aria-checked', String(!!s[b.dataset.key])));
+}
+
+/* ══════════════════════════════════════════════════════════════
+   4. KOLEKSI
+   ══════════════════════════════════════════════════════════════ */
+function cardHTML(p){
+  const f = FAMILY[p.family];
+  return `<article class="card group relative flex h-full min-w-0 flex-col overflow-hidden rounded-sm border border-line bg-surface" data-card data-family="${p.family}" data-id="${p.id}">
+    <button data-action="detail" data-id="${p.id}" class="block w-full overflow-hidden text-left" aria-label="Lihat detail ${esc(p.name)}">
+      <span class="relative block aspect-[4/5] overflow-hidden">
+        <img src="${p.img}" alt="Botol parfum ${esc(p.name)}" width="900" height="1100" loading="lazy" decoding="async"
+             class="card-img h-full w-full object-cover" onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(140deg,${p.liquid},#1a120c)'"/>
+        <span class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent"></span>
+        ${p.badge?`<span class="absolute left-3 top-3 rounded-full border border-gold/60 bg-ink/80 px-3 py-1 text-[11px] text-gold">${esc(p.badge)}</span>`:''}
+        <span class="absolute bottom-3 left-3 flex items-center gap-2 text-[11px] text-fg/85"><i class="bi ${f.icon} text-${f.color}"></i>${f.label}</span>
+      </span>
+    </button>
+    <div class="flex flex-1 flex-col p-5">
+      <h3 class="font-display text-xl"><button data-action="detail" data-id="${p.id}" class="press text-left hover:text-gold">${esc(p.name)}</button></h3>
+      <p class="mt-1.5 text-sm leading-relaxed text-muted">${esc(p.tagline)}</p>
+      <p class="mt-3 pb-5 text-xs text-muted">${p.notes.base.map(n=>esc(n[0])).join(' · ')}</p>
+      <div class="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4">
+        <p class="num"><span class="text-xs text-muted">50 ml</span><br/><b class="font-display text-lg">${rupiah(p.prices[50])}</b></p>
+        <button data-action="add" data-id="${p.id}" data-size="50" class="press tap flex items-center gap-2 rounded-full border border-gold/60 px-4 text-sm text-gold hover:bg-gold/10">
+          <i class="bi bi-bag-plus"></i> Tambah
+        </button>
+      </div>
+    </div>
+  </article>`;
+}
+$('#grid').innerHTML = PRODUCTS.map(cardHTML).join('');
+
+// Kartu disaring langsung di alur grid agar baris berikutnya tidak naik menutupi koleksi.
+function applyFilter(family){
+  Store.filter = family;
+  const cards = $$('[data-card]');
+  cards.forEach(c=> c.classList.toggle('hidden', !(family==='semua' || c.dataset.family===family)));
+  const n = cards.filter(c=>!c.classList.contains('hidden')).length;
+  $('#filterCount').textContent = n+' parfum';
+  $('#gridEmpty').classList.toggle('hidden', n>0);
+  $$('.fchip').forEach(b=>{
+    const on = b.dataset.family===family;
+    b.className='fchip tap rounded-full border px-4 text-sm press '+(on?'border-gold bg-gold/15 text-gold':'border-line text-muted hover:text-fg');
+    b.setAttribute('aria-pressed', on);
+  });
+}
+
+/* ── Detail dialog ─────────────────────────────────────────── */
+let detailSize = 50, detailId = null;
+function openDetail(id){
+  const p = BY_ID[id]; if(!p) return;
+  detailId = id; detailSize = 50;
+  const f = FAMILY[p.family];
+  $('#detail').innerHTML = `
+    <div class="grid max-h-[88dvh] grid-cols-1 overflow-y-auto sm:grid-cols-[minmax(0,.85fr)_minmax(0,1fr)]">
+      <div class="relative ${p.aspect} sm:aspect-auto sm:min-h-[420px] overflow-hidden bg-raise">
+        <img src="${p.img}" alt="Botol parfum ${esc(p.name)}" width="900" height="1100" class="h-full w-full object-cover"
+             onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(140deg,${p.liquid},#1a120c)'"/>
+        <span class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/70 to-transparent sm:bg-gradient-to-r"></span>
+      </div>
+      <div class="p-6 sm:p-8">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="flex items-center gap-2 text-xs text-muted"><i class="bi ${f.icon} text-${f.color}"></i>${f.label}</p>
+            <h2 class="mt-2 font-display text-3xl">${esc(p.name)}</h2>
+          </div>
+          <button data-action="close" class="press grid h-11 w-11 flex-none place-items-center rounded-full border border-line text-muted hover:text-fg" aria-label="Tutup detail"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <p class="mt-4 text-sm leading-relaxed text-muted">${esc(p.story)}</p>
+        <div class="mt-6 space-y-4 border-y border-line py-5">
+          ${['top','heart','base'].map(k=>`<div>
+            <p class="text-xs text-${NOTE_COLOR[k]}">${NOTE_LABEL[k]}</p>
+            <p class="mt-1 text-sm">${p.notes[k].map(n=>esc(n[0])).join(' · ')}</p>
+          </div>`).join('')}
+        </div>
+        <div class="mt-5 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="text-xs text-muted">Ukuran</p>
+            <div class="mt-2 flex gap-2" id="detailSizes">
+              ${[30,50,100].map(s=>`<button data-action="detail-size" data-size="${s}" class="press tap num rounded-sm border px-3 text-sm ${s===50?'border-gold bg-gold/15 text-gold':'border-line text-muted'}">${s} ml</button>`).join('')}
+            </div>
+          </div>
+          <p id="detailPrice" class="num font-display text-2xl">${rupiah(p.prices[50])}</p>
+        </div>
+        <button data-action="detail-add" class="spot press tap mt-5 flex w-full items-center justify-center gap-2 rounded-sm bg-gold px-6 font-medium text-ink"><i class="bi bi-bag-plus"></i> Tambah ke keranjang</button>
+        ${p.atelier?`<button data-action="try" data-id="${p.id}" class="press tap mt-2 flex w-full items-center justify-center gap-2 rounded-sm border border-line px-6 text-sm text-muted hover:text-gold"><i class="bi bi-badge-3d"></i> Coba di atelier 3D</button>`:''}
+      </div>
+    </div>`;
+  openDialog($('#detail'));
+}
+
+/* ══════════════════════════════════════════════════════════════
+   5. KERANJANG, CHECKOUT, UNDO
+   ══════════════════════════════════════════════════════════════ */
+const cartEl = $('#cart');
+let cartView = 'cart', lastOrder = null;
+const keyOf = i => i.id+'-'+i.size;
+const cartCount = () => Store.cart.reduce((a,i)=>a+i.qty,0);
+const cartSubtotal = () => Store.cart.reduce((a,i)=>a+BY_ID[i.id].prices[i.size]*i.qty,0);
+const shipping = () => Store.cart.length===0 ? 0 : (cartSubtotal()>=1000000 ? 0 : 25000);
+
+function persist(){ save('sekar.cart.v1', Store.cart); renderBadge(); }
+function renderBadge(){
+  const n = cartCount(), b = $('#badge');
+  b.textContent = n; b.classList.toggle('hidden', n===0); b.classList.toggle('grid', n>0);
+  b.classList.remove('pop'); void b.offsetWidth; if(n>0) b.classList.add('pop');
+}
+function addToCart(id, size, qty){
+  const p = BY_ID[id]; if(!p) return;
+  size = +size; qty = qty||1;
+  const found = Store.cart.find(i=>i.id===id && i.size===size);
+  if(found) found.qty = clamp(found.qty+qty, 1, 20); else Store.cart.push({id,size,qty});
+  persist(); renderCart();
+  toast(`${p.name} ${size} ml masuk keranjang`, {icon:'bi-bag-check-fill', tone:'success', action:{label:'Lihat', fn:()=>openCart()}});
+}
+function setQty(key, delta){
+  const it = Store.cart.find(i=>keyOf(i)===key); if(!it) return;
+  const next = it.qty+delta;
+  if(next<1){ removeItem(key); return; }
+  it.qty = clamp(next,1,20); persist(); renderCart();
+}
+function removeItem(key){
+  const idx = Store.cart.findIndex(i=>keyOf(i)===key); if(idx<0) return;
+  const snapshot = Object.assign({}, Store.cart[idx]);
+  Store.cart.splice(idx,1); persist(); renderCart();
+  toast(`${BY_ID[snapshot.id].name} dihapus`, {icon:'bi-trash3', tone:'warning', action:{label:'Urungkan', fn:()=>{
+    Store.cart.splice(Math.min(idx,Store.cart.length), 0, snapshot); persist(); renderCart(); toast('Item dikembalikan',{icon:'bi-arrow-counterclockwise'});
+  }}});
+}
+function bottleSwatch(p){
+  return `<svg viewBox="0 0 40 56" class="h-14 w-10 flex-none" aria-hidden="true">
+    <rect x="15" y="2" width="10" height="9" rx="1.5" fill="rgb(var(--gold))"/>
+    <path d="M10 11h20l3 6v34a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V17z" fill="rgb(var(--fg))" fill-opacity=".12" stroke="rgb(var(--gold))" stroke-opacity=".5"/>
+    <path d="M8 30h24v21a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z" fill="${p.liquid}"/>
+    <rect x="14" y="26" width="12" height="14" fill="none" stroke="rgb(var(--gold))" stroke-opacity=".7"/>
+  </svg>`;
+}
+function renderCart(){
+  if(!cartEl.open && cartView!=='success') { renderBadge(); }
+  const sub = cartSubtotal(), ship = shipping(), total = sub+ship;
+  let body;
+  if(cartView==='success' && lastOrder){
+    body = `<div class="flex h-full flex-col">
+      ${cartHead('Pesanan diterima')}
+      <div class="flex-1 overflow-y-auto p-6 text-center">
+        <span class="mx-auto grid h-16 w-16 place-items-center rounded-full border border-success/50 text-3xl text-success"><i class="bi bi-check-lg"></i></span>
+        <h3 class="mt-5 font-display text-2xl">Terima kasih, ${esc(lastOrder.name.split(' ')[0])}.</h3>
+        <p class="mt-2 text-sm text-muted">Nomor pesanan</p>
+        <p class="num mt-1 font-display text-xl text-gold">${esc(lastOrder.code)}</p>
+        <div class="mt-6 space-y-2 rounded-sm border border-line bg-raise/50 p-4 text-left text-sm">
+          ${lastOrder.items.map(i=>`<div class="flex justify-between gap-3"><span>${esc(BY_ID[i.id].name)} ${i.size} ml × ${i.qty}</span><span class="num text-muted">${rupiah(BY_ID[i.id].prices[i.size]*i.qty)}</span></div>`).join('')}
+          <div class="flex justify-between gap-3 border-t border-line pt-2"><span>Ongkir</span><span class="num text-muted">${lastOrder.ship?rupiah(lastOrder.ship):'Gratis'}</span></div>
+          <div class="flex justify-between gap-3 font-medium"><span>Total</span><span class="num text-gold">${rupiah(lastOrder.total)}</span></div>
+        </div>
+        <p class="mt-4 text-xs leading-relaxed text-muted">Konfirmasi dikirim ke ${esc(lastOrder.email)}. Ini simulasi antarmuka — tidak ada pembayaran atau transaksi nyata yang terjadi.</p>
+      </div>
+      <div class="border-t border-line p-4"><button data-action="finish" class="press tap w-full rounded-sm bg-gold px-6 font-medium text-ink">Selesai</button></div>
+    </div>`;
+  } else if(cartView==='checkout'){
+    body = `<div class="flex h-full flex-col">
+      ${cartHead('Data pengiriman', true)}
+      <form id="checkout" novalidate class="flex-1 overflow-y-auto p-6 space-y-4">
+        ${field('name','Nama lengkap','text','name','Nama lengkap sesuai penerima')}
+        ${field('email','Surel','email','email','nama@surel.com')}
+        ${field('phone','Nomor WhatsApp','tel','tel','08xx xxxx xxxx')}
+        <div class="fld">
+          <label for="f-address" class="text-xs text-muted">Alamat lengkap</label>
+          <textarea id="f-address" name="address" rows="3" autocomplete="street-address" placeholder="Jalan, nomor rumah, RT/RW, kecamatan, kota"
+            class="mt-1.5 w-full rounded-sm border border-line bg-ink px-3 py-2.5 text-base text-fg placeholder:text-muted/60"></textarea>
+          <p class="field-err mt-1.5 items-center gap-1.5 text-xs text-danger"><i class="bi bi-exclamation-circle"></i><span></span></p>
+        </div>
+        ${field('zip','Kode pos','text','numeric','55281')}
+        <div class="rounded-sm border border-line bg-raise/50 p-4 text-sm">
+          <div class="flex justify-between"><span class="text-muted">Subtotal</span><span class="num">${rupiah(sub)}</span></div>
+          <div class="mt-1 flex justify-between"><span class="text-muted">Ongkir</span><span class="num">${ship?rupiah(ship):'Gratis'}</span></div>
+          <div class="mt-2 flex justify-between border-t border-line pt-2 font-medium"><span>Total</span><span class="num text-gold">${rupiah(total)}</span></div>
+        </div>
+        <p class="text-xs leading-relaxed text-muted">Simulasi antarmuka. Data tidak dikirim ke server mana pun.</p>
+        <button type="submit" class="press tap w-full rounded-sm bg-gold px-6 font-medium text-ink">Buat pesanan</button>
+      </form>
+    </div>`;
+  } else if(Store.cart.length===0){
+    body = `<div class="flex h-full flex-col">
+      ${cartHead('Keranjang')}
+      <div class="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
+        <i class="bi bi-bag text-4xl text-muted"></i>
+        <div><h3 class="font-display text-xl">Keranjang masih kosong</h3>
+        <p class="mt-2 text-sm text-muted">Pilih satu varian di atelier atau telusuri enam koleksi kami.</p></div>
+        <button data-action="browse" class="press tap rounded-full border border-gold px-5 text-sm text-gold">Jelajahi koleksi</button>
+      </div></div>`;
+  } else {
+    body = `<div class="flex h-full flex-col">
+      ${cartHead('Keranjang ('+cartCount()+')')}
+      <ul class="flex-1 overflow-y-auto divide-y divide-line">
+        ${Store.cart.map(i=>{ const p=BY_ID[i.id], k=keyOf(i); return `<li class="flex gap-4 p-4">
+          ${bottleSwatch(p)}
+          <div class="min-w-0 flex-1">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0"><p class="truncate font-display text-lg">${esc(p.name)}</p><p class="num text-xs text-muted">${i.size} ml · ${rupiah(p.prices[i.size])}</p></div>
+              <button data-action="remove" data-key="${k}" class="press grid h-9 w-9 flex-none place-items-center rounded-full text-muted hover:text-danger" aria-label="Hapus ${esc(p.name)} ${i.size} ml"><i class="bi bi-trash3"></i></button>
+            </div>
+            <div class="mt-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-1 rounded-full border border-line">
+                <button data-action="qty" data-key="${k}" data-d="-1" class="press grid h-9 w-9 place-items-center rounded-full text-muted hover:text-gold" aria-label="Kurangi jumlah"><i class="bi bi-dash-lg text-xs"></i></button>
+                <span class="num w-6 text-center text-sm">${i.qty}</span>
+                <button data-action="qty" data-key="${k}" data-d="1" class="press grid h-9 w-9 place-items-center rounded-full text-muted hover:text-gold" aria-label="Tambah jumlah"><i class="bi bi-plus-lg text-xs"></i></button>
+              </div>
+              <b class="num text-sm">${rupiah(p.prices[i.size]*i.qty)}</b>
+            </div>
+          </div></li>`; }).join('')}
+      </ul>
+      <div class="border-t border-line p-4">
+        <div class="flex justify-between text-sm"><span class="text-muted">Subtotal</span><span class="num">${rupiah(sub)}</span></div>
+        <div class="mt-1 flex justify-between text-sm"><span class="text-muted">Ongkir ${ship?'':'· gratis di atas Rp 1.000.000'}</span><span class="num">${ship?rupiah(ship):'Gratis'}</span></div>
+        <div class="mt-3 flex justify-between border-t border-line pt-3 font-display text-xl"><span>Total</span><span class="num text-gold">${rupiah(total)}</span></div>
+        <button data-action="checkout" class="spot press tap mt-4 w-full rounded-sm bg-gold px-6 font-medium text-ink">Lanjut ke pembayaran</button>
+      </div></div>`;
+  }
+  cartEl.innerHTML = body;
+  renderBadge();
+}
+function cartHead(title, back){
+  return `<div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+    <div class="flex items-center gap-2">
+      ${back?'<button data-action="back-cart" class="press grid h-10 w-10 place-items-center rounded-full text-muted hover:text-gold" aria-label="Kembali ke keranjang"><i class="bi bi-arrow-left"></i></button>':''}
+      <h2 class="font-display text-xl">${esc(title)}</h2>
+    </div>
+    <button data-action="close" class="press grid h-11 w-11 place-items-center rounded-full border border-line text-muted hover:text-fg" aria-label="Tutup keranjang"><i class="bi bi-x-lg"></i></button>
+  </div>`;
+}
+function field(name,label,type,mode,ph){
+  return `<div class="fld">
+    <label for="f-${name}" class="text-xs text-muted">${label}</label>
+    <input id="f-${name}" name="${name}" type="${type}" ${mode==='numeric'?'inputmode="numeric" pattern="[0-9]*"':`inputmode="${mode}"`} autocomplete="${mode==='name'?'name':mode==='email'?'email':mode==='tel'?'tel':'postal-code'}" placeholder="${ph}"
+      class="mt-1.5 h-12 w-full rounded-sm border border-line bg-ink px-3 text-base text-fg placeholder:text-muted/60"/>
+    <p class="field-err mt-1.5 items-center gap-1.5 text-xs text-danger"><i class="bi bi-exclamation-circle"></i><span></span></p>
+  </div>`;
+}
+function setError(input, msg){
+  const wrap = input.closest('.fld') || input.parentElement;
+  wrap.classList.toggle('invalid', !!msg);
+  input.setAttribute('aria-invalid', msg?'true':'false');
+  const span = wrap.querySelector('.field-err span'); if(span) span.textContent = msg||'';
+}
+function validateCheckout(form){
+  let ok = true, first=null;
+  const v = n => form.querySelector(`[name="${n}"]`);
+  const rules = [
+    ['name', val=>val.trim().length>=3, 'Isi nama lengkap, minimal 3 huruf.'],
+    ['email', val=>/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(val.trim()), 'Format surel belum benar, contoh nama@surel.com.'],
+    ['phone', val=>{ const d=val.replace(/\D/g,''); return d.length>=9 && d.length<=14; }, 'Nomor WhatsApp 9–14 angka; spasi dan tanda hubung boleh.'],
+    ['address', val=>val.trim().length>=12, 'Tulis alamat sampai kecamatan dan kota.'],
+    ['zip', val=>/^\d{5}$/.test(val.trim()), 'Kode pos terdiri dari 5 angka.']
+  ];
+  rules.forEach(([n,test,msg])=>{
+    const el=v(n); const good=test(el.value);
+    setError(el, good?'':msg); if(!good){ ok=false; first=first||el; }
+  });
+  if(first) first.focus();
+  return ok;
+}
+
+/* ── Dialog helpers ────────────────────────────────────────── */
+let lastFocus = null;
+function openDialog(d){
+  lastFocus = document.activeElement;
+  $$('dialog[open]').forEach(o=>{ if(o!==d) o.close(); });
+  if(!d.open) d.showModal();
+  document.documentElement.style.overflow='hidden';
+}
+function closeDialog(d){
+  if(!d || !d.open) return;
+  d.classList.add('closing');
+  setTimeout(()=>{ d.classList.remove('closing'); d.close(); }, REDUCED?0:210);
+}
+$$('dialog').forEach(d=>{
+  d.addEventListener('cancel', e=>{ e.preventDefault(); closeDialog(d); });
+  d.addEventListener('click', e=>{ if(e.target===d) closeDialog(d); });
+  d.addEventListener('close', ()=>{
+    if(!$$('dialog[open]').length) document.documentElement.style.overflow='';
+    if(lastFocus && lastFocus.isConnected) lastFocus.focus();
+  });
+});
+function openCart(){ cartView='cart'; renderCart(); openDialog(cartEl); }
+
+/* ══════════════════════════════════════════════════════════════
+   6. KURVA PENGUAPAN
+   ══════════════════════════════════════════════════════════════ */
+const CW=720, CH=280, PL=46, PR=90, PT=24, PB=40;
+const PW=CW-PL-PR, PH=CH-PT-PB;
+const X = t => PL + (t/12)*PW;
+const Y = v => PT + PH - (v/100)*PH;
+const curves = {
+  top:  t => 100*Math.exp(-t/0.85),
+  heart:t => 100*(1-Math.exp(-t/0.5))*Math.exp(-Math.pow(t-2.6,2)/12),
+  base: t => 100*(1-Math.exp(-t/1.6))*Math.exp(-Math.max(0,t-5)/7)
+};
+const SERIES = [
+  {k:'top', label:'Nota atas', css:'--gold', dash:''},
+  {k:'heart', label:'Nota tengah', css:'--ember', dash:'7 5'},
+  {k:'base', label:'Nota dasar', css:'--leaf', dash:'2 5'}
+];
+function pathFor(fn){
+  let d='';
+  for(let i=0;i<=96;i++){ const t=i*12/96; d += (i?'L':'M')+X(t).toFixed(1)+' '+Y(fn(t)).toFixed(1)+' '; }
+  return d.trim();
+}
+function buildChart(){
+  const p = BY_ID[Store.state.variant];
+  const grid = [0,25,50,75,100].map(v=>`
+    <line x1="${PL}" y1="${Y(v)}" x2="${PL+PW}" y2="${Y(v)}" stroke="rgb(var(--line))" stroke-width="1"/>
+    <text x="${PL-10}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="rgb(var(--muted))">${v}</text>`).join('');
+  const ticks = [0,2,4,6,8,10,12].map(t=>`
+    <text x="${X(t)}" y="${CH-14}" text-anchor="middle" font-size="11" fill="rgb(var(--muted))">${t}j</text>`).join('');
+  const areas = SERIES.map(s=>`<path d="${pathFor(curves[s.k])} L ${X(12)} ${Y(0)} L ${X(0)} ${Y(0)} Z" fill="rgb(var(${s.css})/.10)"/>`).join('');
+  const lines = SERIES.map(s=>`<path d="${pathFor(curves[s.k])}" fill="none" stroke="rgb(var(${s.css}))" stroke-width="2.5" stroke-linecap="round" ${s.dash?`stroke-dasharray="${s.dash}"`:''}/>`).join('');
+  const peaks = [{k:'top',t:0.35,dx:26},{k:'heart',t:2.6,dx:0},{k:'base',t:5.6,dx:0}];
+  const labels = peaks.map(pk=>{
+    const s = SERIES.find(x=>x.k===pk.k), y=Y(curves[pk.k](pk.t));
+    return `<text x="${X(pk.t)+pk.dx}" y="${y-12}" text-anchor="middle" font-size="12" fill="rgb(var(${s.css}))">${s.label}</text>`;
+  }).join('');
+  $('#chart').innerHTML = `${grid}${areas}${lines}${ticks}${labels}
+    <line id="marker" x1="${X(1.5)}" y1="${PT}" x2="${X(1.5)}" y2="${PT+PH}" stroke="rgb(var(--fg))" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 3"/>
+    ${SERIES.map(s=>`<circle id="dot-${s.k}" cx="${X(1.5)}" cy="${Y(curves[s.k](1.5))}" r="5" fill="rgb(var(--ink))" stroke="rgb(var(${s.css}))" stroke-width="2.5"/>`).join('')}
+    <text x="${PL}" y="${CH-14}" font-size="10" fill="rgb(var(--muted))"></text>`;
+  $('#readout').innerHTML = SERIES.map(s=>`
+    <div>
+      <div class="flex items-baseline justify-between gap-3 text-sm">
+        <span class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full" style="background:rgb(var(${s.css}))"></span>${s.label}</span>
+        <b id="pct-${s.k}" class="num text-muted">0%</b>
+      </div>
+      <div class="mt-1.5 h-1 overflow-hidden rounded-full bg-line"><div id="bar-${s.k}" class="bar-fill h-full w-full" style="background:rgb(var(${s.css}));transform:scaleX(0)"></div></div>
+      <p class="mt-1 text-xs text-muted">${p.notes[s.k].map(n=>esc(n[0])).join(' · ')}</p>
+    </div>`).join('');
+}
+function updateHour(){
+  const t = parseFloat($('#hour').value);
+  const p = BY_ID[Store.state.variant];
+  $('#hour').style.setProperty('--pct', (t/12*100)+'%');
+  $('#vHour').textContent = dec(t)+' jam';
+  const marker=$('#marker'); if(marker){ marker.setAttribute('x1',X(t)); marker.setAttribute('x2',X(t)); }
+  const vals={};
+  SERIES.forEach(s=>{
+    const v = curves[s.k](t); vals[s.k]=v;
+    const dot=$('#dot-'+s.k); if(dot){ dot.setAttribute('cx',X(t)); dot.setAttribute('cy',Y(v)); }
+    const pct=$('#pct-'+s.k), bar=$('#bar-'+s.k);
+    if(pct) pct.textContent = Math.round(v)+'%';
+    if(bar) bar.style.transform = 'scaleX('+(v/100)+')';
+  });
+  const order = SERIES.slice().sort((a,b)=>vals[b.k]-vals[a.k]);
+  const win = order[0], names = p.notes[win.k];
+  $('#dominant').textContent = vals[win.k] < 4 ? 'Nyaris tidak tercium' : names[0][0];
+  $('#dominantDesc').textContent = vals[win.k] < 4
+    ? 'Semua lapis sudah turun di bawah 4%. Aroma tinggal jejak tipis di kulit.'
+    : `${win.label} menguasai ${Math.round(vals[win.k])}% intensitas. Yang terbaca: ${names.map(n=>n[0]).join(', ')}.`;
+  const sill = clamp((vals.top*.9 + vals.heart*.75 + vals.base*.55)/1.6, 0, 100);
+  $('#vSillage').textContent = Math.round(sill)+'%';
+  $('#sillageBar').style.transform = 'scaleX('+(sill/100)+')';
+  $('#sillageTip').textContent = sill>65 ? 'Jejak masih terbaca orang di sebelahmu tanpa perlu mendekat.'
+    : sill>30 ? 'Jejak intim — tercium saat berdekatan, tidak memenuhi ruangan.'
+    : 'Saatnya semprot ulang bila kamu ingin jejaknya kembali kuat.';
+}
+
+/* ══════════════════════════════════════════════════════════════
+   7. BAHAN, FAQ, MARQUEE
+   ══════════════════════════════════════════════════════════════ */
+$('#craftList').innerHTML = CRAFT.map(([n,origin,desc])=>`
+  <li class="group flex gap-5 py-6">
+    <i class="bi bi-geo-alt mt-1 text-gold"></i>
+    <div>
+      <h3 class="font-display text-xl">${esc(n)}</h3>
+      <p class="mt-0.5 text-xs text-muted">${esc(origin)}</p>
+      <p class="mt-2 max-w-[52ch] text-sm leading-relaxed text-muted">${esc(desc)}</p>
+    </div>
+  </li>`).join('');
+
+$('#faq').innerHTML = FAQ.map(([q,a],i)=>`
+  <details ${i===0?'open':''}>
+    <summary class="tap flex items-center justify-between gap-4 py-5 text-left font-medium">${esc(q)}<i class="bi bi-chevron-down chev flex-none text-gold"></i></summary>
+    <p class="ans pb-5 pr-8 text-sm leading-relaxed text-muted">${esc(a)}</p>
+  </details>`).join('');
+
+const MQ = ['Cendana Sumba','Vanili Alahan Panjang','Pala Banda','Melati Ganjuran','Nilam Sulawesi','Kemenyan Toba','Cengkeh Ternate','Tembakau Temanggung'];
+const mqHTML = MQ.map((w,i)=>`<span class="${i%2?'outline-type':''}">${esc(w)}</span><span class="inline-block h-5 w-px bg-gold/40"></span>`).join('');
+$('#marquee').innerHTML = mqHTML + mqHTML;
+
+/* ══════════════════════════════════════════════════════════════
+   8. EVENT DELEGATION
+   ══════════════════════════════════════════════════════════════ */
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-action]'); if(!el) return;
+  const a = el.dataset.action;
+  switch(a){
+    case 'variant': Store.set({variant:el.dataset.id}); break;
+    case 'size': Store.set({size:+el.dataset.size}); break;
+    case 'add-hero': addToCart(Store.state.variant, Store.state.size, 1); break;
+    case 'add': addToCart(el.dataset.id, el.dataset.size, 1); break;
+    case 'detail': openDetail(el.dataset.id); break;
+    case 'detail-size': {
+      detailSize = +el.dataset.size;
+      $$('#detailSizes button').forEach(b=>{
+        const on = +b.dataset.size===detailSize;
+        b.className = 'press tap num rounded-sm border px-3 text-sm '+(on?'border-gold bg-gold/15 text-gold':'border-line text-muted');
+      });
+      $('#detailPrice').textContent = rupiah(BY_ID[detailId].prices[detailSize]);
+      break;
+    }
+    case 'detail-add': addToCart(detailId, detailSize, 1); closeDialog($('#detail')); break;
+    case 'try': {
+      Store.set({variant:el.dataset.id}); closeDialog($('#detail'));
+      setTimeout(()=>$('#atelier').scrollIntoView({behavior:REDUCED?'auto':'smooth', block:'start'}), 220);
+      toast('Varian dimuat di atelier 3D',{icon:'bi-badge-3d'});
+      break;
+    }
+    case 'filter': applyFilter(el.dataset.family); break;
+    case 'open-cart': openCart(); break;
+    case 'browse': closeDialog(cartEl); setTimeout(()=>$('#koleksi').scrollIntoView({behavior:REDUCED?'auto':'smooth'}),220); break;
+    case 'qty': setQty(el.dataset.key, +el.dataset.d); break;
+    case 'remove': removeItem(el.dataset.key); break;
+    case 'checkout': cartView='checkout'; renderCart(); setTimeout(()=>{ const f=$('#f-name'); if(f) f.focus(); },60); break;
+    case 'back-cart': cartView='cart'; renderCart(); break;
+    case 'finish': cartView='cart'; lastOrder=null; Store.cart=[]; persist(); closeDialog(cartEl); toast('Pesanan simulasi selesai. Keranjang dikosongkan.',{icon:'bi-check-circle-fill',tone:'success'}); break;
+    case 'close': closeDialog(el.closest('dialog')); break;
+    case 'scroll': { const t=$(el.dataset.target); if(t) t.scrollIntoView({behavior:REDUCED?'auto':'smooth', block:'start'}); break; }
+    case 'toggle': Store.set({[el.dataset.key]: !Store.state[el.dataset.key]}); break;
+    case 'theme': Store.theme = Store.theme==='light'?'dark':'light'; applyTheme(); window.dispatchEvent(new CustomEvent('sekar:theme')); break;
+    case 'reset': Store.set(Object.assign({}, DEFAULTS)); toast('Setelan atelier dikembalikan',{icon:'bi-arrow-counterclockwise'}); break;
+    case 'randomize': {
+      const rnd=(a,b)=>Math.round(a+Math.random()*(b-a));
+      Store.set({ fill:rnd(30,92), angle:rnd(0,360), intensity:rnd(60,170), bloom:rnd(20,100),
+                  speed:rnd(10,90), zoom:rnd(80,140), autoRotate:true, atmosphere:Math.random()>.25, label:Math.random()>.2 });
+      toast('Setelan diacak — coba lagi untuk komposisi lain',{icon:'bi-shuffle'});
+      break;
+    }
+    case 'export': window.dispatchEvent(new CustomEvent('sekar:export')); break;
+    case 'respray': $('#hour').value=0; updateHour(); toast('Penanda kembali ke jam 0',{icon:'bi-droplet-half'}); break;
+  }
+});
+
+document.addEventListener('input', e=>{
+  const r = e.target.closest('[data-range]');
+  if(r){ Store.set({[r.dataset.range]: +r.value}); return; }
+  if(e.target.id==='hour') updateHour();
+});
+document.addEventListener('change', e=>{
+  const s = e.target.closest('[data-select]');
+  if(s) Store.set({[s.dataset.select]: s.value});
+});
+
+document.addEventListener('submit', e=>{
+  if(e.target.id==='news'){
+    e.preventDefault();
+    const input = $('#newsEmail'), val = input.value.trim();
+    const ok = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(val);
+    const wrap = input.parentElement;
+    wrap.classList.toggle('invalid', !ok);
+    $('#newsErr span').textContent = ok?'':'Masukkan surel yang valid, contoh nama@surel.com.';
+    input.setAttribute('aria-invalid', ok?'false':'true');
+    if(!ok){ input.focus(); return; }
+    const okEl = $('#newsOk');
+    okEl.innerHTML = `<i class="bi bi-check-circle-fill"></i> Terdaftar untuk ${esc(val)}. Demo: data tidak dikirim ke server.`;
+    okEl.classList.remove('hidden'); okEl.classList.add('flex');
+    e.target.reset();
+    toast('Surel dicatat untuk kabar batch berikutnya',{icon:'bi-envelope-check', tone:'success'});
+  }
+  if(e.target.id==='checkout'){
+    e.preventDefault();
+    const form = e.target;
+    if(!validateCheckout(form)) return;
+    const g = n => form.querySelector(`[name="${n}"]`).value.trim();
+    lastOrder = { name:g('name'), email:g('email'), items:Store.cart.map(i=>Object.assign({},i)),
+                  ship:shipping(), total:cartSubtotal()+shipping(),
+                  code:'SKR-'+new Date().getFullYear()+'-'+Math.floor(100+Math.random()*900) };
+    cartView='success'; renderCart();
+    toast('Pesanan simulasi dibuat',{icon:'bi-check-circle-fill', tone:'success'});
+  }
+});
+
+/* Spotlight pada CTA utama */
+$$('.spot').forEach(b=>{
+  b.addEventListener('pointermove', ev=>{
+    const r = b.getBoundingClientRect();
+    b.style.setProperty('--mx', ((ev.clientX-r.left)/r.width*100)+'%');
+    b.style.setProperty('--my', ((ev.clientY-r.top)/r.height*100)+'%');
+  }, {passive:true});
+});
+
+/* ══════════════════════════════════════════════════════════════
+   9. SCROLL, ZONA, MOTION
+   ══════════════════════════════════════════════════════════════ */
+const progress = $('#progress'), toTop = $('#toTop');
+let ticking=false;
+function onScroll(){
+  if(ticking) return; ticking=true;
+  requestAnimationFrame(()=>{
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    const p = h>0 ? clamp(window.scrollY/h,0,1) : 0;
+    progress.style.transform = 'scaleX('+p+')';
+    const show = window.scrollY>700;
+    toTop.classList.toggle('opacity-0', !show);
+    toTop.classList.toggle('pointer-events-none', !show);
+    ticking=false;
+  });
+}
+window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+const zoneIO = new IntersectionObserver(es=>{
+  es.forEach(en=>{ if(en.isIntersecting){
+    const z = en.target.dataset.zone;
+    $$('.zone').forEach(l=>l.classList.toggle('on', l.dataset.zone===z));
+  }});
+},{rootMargin:'-45% 0px -45% 0px'});
+$$('[data-zone]').forEach(s=>{ if(s.tagName==='SECTION') zoneIO.observe(s); });
+
+const chapIO = new IntersectionObserver(es=>{
+  es.forEach(en=>{ if(en.isIntersecting){
+    const i = +en.target.dataset.chapter;
+    Store.motion.chapter = i;
+    $$('.chap').forEach(c=>c.classList.toggle('on', +c.dataset.chapter===i));
+  }});
+},{rootMargin:'-40% 0px -40% 0px'});
+$$('.chap').forEach(c=>chapIO.observe(c));
+
+if(HAS_GSAP){
+  if(window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+  if(!REDUCED){
+    gsap.from('.hw', {yPercent:112, duration:.8, ease:'expo.out', stagger:.09, delay:.15});
+    gsap.from('#lead', {opacity:0, y:14, duration:.6, ease:'power2.out', delay:.5});
+
+    const mqTween = gsap.to('#marquee', {xPercent:-50, duration:34, ease:'none', repeat:-1});
+    const mqWrap = $('#marquee').parentElement;
+    mqWrap.addEventListener('pointerenter', ()=>gsap.to(mqTween,{timeScale:.22,duration:.4}));
+    mqWrap.addEventListener('pointerleave', ()=>gsap.to(mqTween,{timeScale:1,duration:.4}));
+
+    if(window.ScrollTrigger){
+      ScrollTrigger.create({ trigger:'#atelier', start:'top top', end:'bottom bottom',
+        onUpdate:self=>{ Store.motion.scroll = self.progress; } });
+      gsap.to('#craftImg', { yPercent:-9, ease:'none',
+        scrollTrigger:{trigger:'#bahan', start:'top bottom', end:'bottom top', scrub:.6} });
+      gsap.from('#craftList li', { opacity:0, x:-18, duration:.5, ease:'power2.out', stagger:.07,
+        scrollTrigger:{trigger:'#craftList', start:'top 85%', once:true} });
+    }
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   10. INIT
+   ══════════════════════════════════════════════════════════════ */
+Store.sub(()=>{ renderProduct(); syncControls(); });
+applyFilter('semua');
+renderCart();
+$('#glStatus').classList.remove('hidden');
+$('#glStatus').classList.add('inline-flex');
+window.addEventListener('pagehide', ()=>{ if(HAS_GSAP && window.ScrollTrigger) ScrollTrigger.getAll().forEach(t=>t.kill()); });
+})();
+</script>
+
+<!-- ══════════════ MESIN 3D (Three.js) ══════════════ -->
+<script type="module">
+const Store = window.SEKAR;
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('gl');
+const poster = document.getElementById('poster');
+const statusEl = document.getElementById('glStatus');
+const hint = document.getElementById('hint');
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+let THREE, renderer, scene, camera, composer, bloom, rafId=null, visible=true, ready=false;
+let bottle, glass, liquid, cap, collar, labelMesh, plinth, ring, dust, glow, shadowMesh;
+let keyLight, rimLight, fillLight, envRT=null, bgTex=null;
+const trash = [];
+const orbit = { theta:.42, phi:1.42, r:6.0, tTheta:.42, tPhi:1.42, tR:6.0 };
+let dragging=false, engaged=false, pointers=new Map(), pinchDist=0, lastX=0, lastY=0;
+let targetScale=1, targetFill=1, liquidColor=null, glassColor=null, chapterTint=null;
+let io=null, ro=null, autoTuned=false, fpsAcc=0, fpsFrames=0;
+
+function status(text, icon, tone){
+  statusEl.innerHTML = `<i class="bi ${icon} ${tone||'text-gold'}"></i> ${text}`;
+}
+function fail(){
+  ready=false;
+  canvas.style.display='none';
+  poster.classList.remove('opacity-0');
+  status('Mode foto — WebGL tidak tersedia','bi-image','text-warning');
+  hint.innerHTML = '<i class="bi bi-info-circle mr-1 text-gold"></i> Pratinjau statis';
+  // Fallback tetap hidup: tilt CSS 3D mengikuti kursor
+  const shell = poster.parentElement;
+  if(!REDUCED && window.matchMedia('(hover:hover) and (pointer:fine)').matches){
+    shell.addEventListener('pointermove', e=>{
+      const r = shell.getBoundingClientRect();
+      const x = (e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+      poster.style.transform = `rotateY(${x*16}deg) rotateX(${-y*12}deg) translateZ(0)`;
+    }, {passive:true});
+    shell.addEventListener('pointerleave', ()=>{ poster.style.transform=''; });
+  }
+  window.addEventListener('sekar:export', exportSVG);
+}
+function exportSVG(){
+  const svg = poster.querySelector('svg');
+  const data = new XMLSerializer().serializeToString(svg);
+  const url = URL.createObjectURL(new Blob([data],{type:'image/svg+xml'}));
+  const a=document.createElement('a'); a.href=url; a.download=`sekar-${Store.state.variant}-${Store.state.size}ml.svg`; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+function tex(w,h,draw){
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  draw(c.getContext('2d'), w, h);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; trash.push(t); return t;
+}
+function themeColors(){
+  const light = Store.theme==='light';
+  return light
+    ? { bgIn:'#E9DFCF', bgOut:'#C5B69F', fog:0xC8BBA5, plinth:0xA9987D, room:0xD8CCB8, exposure:.72, glow:.18 }
+    : { bgIn:'#2C1B0D', bgOut:'#080605', fog:0x0E0A07, plinth:0x1A120C, room:0x120C08, exposure:1.08, glow:.6 };
+}
+function makeBg(){
+  const c = themeColors();
+  const t = tex(512,512,(g,w,h)=>{
+    const rad=g.createRadialGradient(w*.5,h*.62,20,w*.5,h*.6,w*.72);
+    rad.addColorStop(0,c.bgIn); rad.addColorStop(1,c.bgOut);
+    g.fillStyle=rad; g.fillRect(0,0,w,h);
+  });
+  if(bgTex) bgTex.dispose();
+  bgTex=t; scene.background=t;
+}
+function makeLabel(){
+  const p = Store.state.variant, names={cendana:'Cendana Senja',melati:'Melati Pukul Dua',tembakau:'Tembakau Bara'};
+  return tex(460,520,(g,w,h)=>{
+    g.clearRect(0,0,w,h);
+    g.strokeStyle='#D9A441'; g.lineWidth=4; g.strokeRect(24,24,w-48,h-48);
+    g.lineWidth=1.5; g.globalAlpha=.6; g.strokeRect(38,38,w-76,h-76); g.globalAlpha=1;
+    g.fillStyle='#E7C275'; g.textAlign='center';
+    g.font='58px Marcellus, Georgia, serif'; g.fillText('SEKAR', w/2, 150);
+    g.fillRect(w/2-70, 182, 140, 2);
+    g.font='30px Marcellus, Georgia, serif';
+    const words = names[p].split(' ');
+    g.fillText(words.slice(0,2).join(' '), w/2, 246);
+    if(words.length>2) g.fillText(words.slice(2).join(' '), w/2, 286);
+    g.font='19px Jost, sans-serif'; g.globalAlpha=.85;
+    g.fillText('EXTRAIT DE PARFUM', w/2, 360);
+    g.fillText(Store.state.size+' ML · 28%', w/2, 396);
+    g.globalAlpha=.6; g.font='16px Jost, sans-serif';
+    g.fillText('YOGYAKARTA', w/2, 448);
+  });
+}
+function buildEnv(){
+  const c = themeColors();
+  const light = Store.theme==='light';
+  const envScene = new THREE.Scene();
+  const geo = new THREE.BoxGeometry(14,11,14);
+  const roomMat = new THREE.MeshBasicMaterial({color:c.room, side:THREE.BackSide});
+  envScene.add(new THREE.Mesh(geo, roomMat));
+  const panels=[];
+  const add=(hex,mul,w,h,pos,rot)=>{
+    const m=new THREE.MeshBasicMaterial(); m.color.setHex(hex).multiplyScalar(mul);
+    const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h), m);
+    mesh.position.set(...pos); mesh.rotation.set(...rot); envScene.add(mesh); panels.push(mesh);
+  };
+  add(0xFFB45A, light ? .85 : 3.4, 7,7, [-5.2,2.2,.6],[0,Math.PI/2,0]);
+  add(0xFF5C3C, light ? .45 : 2.4, 5,7, [5.2,1.6,-1.2],[0,-Math.PI/2,0]);
+  add(0x9FC4FF, light ? .35 : 1.5, 6,5, [0,1.4,-5.6],[0,0,0]);
+  add(0xBFD9A0, light ? .3 : 1.0, 5,4, [-1.4,.6,5.6],[0,Math.PI,0]);
+  add(0xFFFFFF, light ? .55 : 2.2, 9,9, [0,5.4,0],[Math.PI/2,0,0]);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const rt = pmrem.fromScene(envScene, .035);
+  pmrem.dispose(); geo.dispose(); roomMat.dispose();
+  panels.forEach(p=>{ p.geometry.dispose(); p.material.dispose(); });
+  if(envRT) envRT.dispose();
+  envRT = rt; scene.environment = rt.texture;
+}
+
+async function init(){
+  try{
+    THREE = await import('three');
+    const {EffectComposer} = await import('three/addons/postprocessing/EffectComposer.js');
+    const {RenderPass} = await import('three/addons/postprocessing/RenderPass.js');
+    const {UnrealBloomPass} = await import('three/addons/postprocessing/UnrealBloomPass.js');
+    const {OutputPass} = await import('three/addons/postprocessing/OutputPass.js');
+
+    renderer = new THREE.WebGLRenderer({canvas, antialias:false, alpha:false, powerPreference:'high-performance'});
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(themeColors().fog, .055);
+    camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
+    makeBg(); buildEnv();
+    renderer.toneMappingExposure = themeColors().exposure;
+
+    const P = (arr)=>arr.map(([x,y])=>new THREE.Vector2(x,y));
+    const phi0 = -Math.PI/8;
+
+    /* botol kaca berfaset 8 sisi */
+    const glassGeo = new THREE.LatheGeometry(P([[0,0],[.58,0],[.70,.05],[.74,.16],[.74,1.34],[.70,1.52],[.46,1.74],[.27,1.88],[.25,2.06],[.30,2.12],[.30,2.20],[0,2.20]]), 8, phi0, Math.PI*2);
+    const glassMat = new THREE.MeshPhysicalMaterial({ color:0xffffff, metalness:0, roughness:.05, transmission:Store.theme==='light' ? .72 : 1, thickness:1.15,
+      ior:1.52, attenuationDistance:1.7, attenuationColor:new THREE.Color('#E8C79A'), envMapIntensity:Store.theme==='light' ? .72 : 1.25,
+      clearcoat:1, clearcoatRoughness:.06, flatShading:true });
+    glass = new THREE.Mesh(glassGeo, glassMat);
+
+    const liqGeo = new THREE.LatheGeometry(P([[0,.03],[.60,.03],[.68,.10],[.68,1.0],[0,1.0]]), 8, phi0, Math.PI*2);
+    const liqMat = new THREE.MeshPhysicalMaterial({ color:new THREE.Color('#C97A2B'), roughness:.16, metalness:0,
+      clearcoat:1, clearcoatRoughness:.12, envMapIntensity:Store.theme==='light' ? .55 : .9, emissive:new THREE.Color('#C97A2B'), emissiveIntensity:Store.theme==='light' ? .05 : .14, flatShading:true });
+    liquid = new THREE.Mesh(liqGeo, liqMat);
+
+    const capGeo = new THREE.LatheGeometry(P([[0,2.16],[.31,2.16],[.35,2.24],[.35,2.58],[.30,2.66],[.16,2.72],[0,2.73]]), 8, phi0, Math.PI*2);
+    const goldMat = new THREE.MeshStandardMaterial({ color:0xD9A441, metalness:1, roughness:.22, envMapIntensity:1.5, flatShading:true });
+    cap = new THREE.Mesh(capGeo, goldMat);
+    collar = new THREE.Mesh(new THREE.CylinderGeometry(.322,.322,.085,8,1,false,phi0,Math.PI*2),
+      new THREE.MeshStandardMaterial({color:0xB08A3A, metalness:1, roughness:.36, envMapIntensity:1.2, flatShading:true}));
+    collar.position.y = 2.135;
+
+    const labelTex = makeLabel();
+    labelMesh = new THREE.Mesh(new THREE.PlaneGeometry(.46,.52),
+      new THREE.MeshStandardMaterial({map:labelTex, transparent:true, roughness:.42, metalness:.55, envMapIntensity:1.1, depthWrite:false}));
+    labelMesh.position.set(0,.80,.6845+.006);
+
+    bottle = new THREE.Group();
+    bottle.add(glass, liquid, cap, collar, labelMesh);
+    scene.add(bottle);
+
+    /* tumpuan + bayangan yang sudah "dipanggang" */
+    plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.62,.14,72),
+      new THREE.MeshStandardMaterial({color:themeColors().plinth, roughness:.34, metalness:.3, envMapIntensity:.8}));
+    plinth.position.y = -.07; scene.add(plinth);
+
+    ring = new THREE.Mesh(new THREE.TorusGeometry(1.556,.008,8,120),
+      new THREE.MeshStandardMaterial({color:0xD9A441, metalness:1, roughness:.2, emissive:0xD9A441, emissiveIntensity:.35}));
+    ring.rotation.x = -Math.PI/2; ring.position.y=.004; scene.add(ring);
+
+    const shTex = tex(256,256,(g,w,h)=>{
+      const rad=g.createRadialGradient(w/2,h/2,4,w/2,h/2,w/2);
+      rad.addColorStop(0,'rgba(0,0,0,.72)'); rad.addColorStop(.55,'rgba(0,0,0,.28)'); rad.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=rad; g.fillRect(0,0,w,h);
+    });
+    shadowMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.1,3.1),
+      new THREE.MeshBasicMaterial({map:shTex, transparent:true, depthWrite:false, opacity:.8}));
+    shadowMesh.rotation.x=-Math.PI/2; shadowMesh.position.y=.012; scene.add(shadowMesh);
+
+    /* atmosfer */
+    const glowTex = tex(256,256,(g,w,h)=>{
+      const rad=g.createRadialGradient(w/2,h/2,2,w/2,h/2,w/2);
+      rad.addColorStop(0,'rgba(255,190,110,.85)'); rad.addColorStop(.45,'rgba(220,120,60,.22)'); rad.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=rad; g.fillRect(0,0,w,h);
+    });
+    glow = new THREE.Mesh(new THREE.PlaneGeometry(6.2,6.2),
+      new THREE.MeshBasicMaterial({map:glowTex, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, opacity:.55}));
+    glow.position.set(0,1.35,-1.5); scene.add(glow);
+
+    const dustTex = tex(64,64,(g,w,h)=>{
+      const rad=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);
+      rad.addColorStop(0,'rgba(255,225,180,1)'); rad.addColorStop(1,'rgba(255,200,120,0)');
+      g.fillStyle=rad; g.fillRect(0,0,w,h);
+    });
+    const N=260, pos=new Float32Array(N*3), seed=new Float32Array(N);
+    for(let i=0;i<N;i++){
+      const a=Math.random()*Math.PI*2, r=.4+Math.random()*2.1;
+      pos[i*3]=Math.cos(a)*r; pos[i*3+1]=Math.random()*3.4; pos[i*3+2]=Math.sin(a)*r;
+      seed[i]=Math.random()*6.28;
+    }
+    const dGeo=new THREE.BufferGeometry(); dGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    dust = new THREE.Points(dGeo, new THREE.PointsMaterial({size:.05, map:dustTex, transparent:true, depthWrite:false,
+      blending:THREE.AdditiveBlending, color:0xF0B458, opacity:.75, sizeAttenuation:true}));
+    dust.userData.seed = seed; scene.add(dust);
+
+    /* tiga titik cahaya berwarna */
+    keyLight = new THREE.SpotLight(0xFFC46B, 60, 22, .72, .55, 1.4);
+    keyLight.position.set(3.2,4.6,2.6); scene.add(keyLight, keyLight.target);
+    rimLight = new THREE.PointLight(0xFF5C3C, 26, 16, 1.6); rimLight.position.set(-3.4,2.2,-3.0); scene.add(rimLight);
+    fillLight = new THREE.PointLight(0x9FC4FF, 12, 16, 1.8); fillLight.position.set(-2.6,.8,3.2); scene.add(fillLight);
+    scene.add(new THREE.AmbientLight(0xFFE7C4, .28));
+
+    /* komposer */
+    const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+    const rt = new THREE.WebGLRenderTarget(Math.max(2,size.x), Math.max(2,size.y),
+      { type:THREE.HalfFloatType, samples: window.innerWidth<1024 ? 0 : 4 });
+    composer = new EffectComposer(renderer, rt);
+    composer.addPass(new RenderPass(scene, camera));
+    bloom = new UnrealBloomPass(new THREE.Vector2(512,512), .55, .7, .72);
+    composer.addPass(bloom);
+    composer.addPass(new OutputPass());
+
+    [glassGeo,liqGeo,capGeo].forEach(g=>trash.push(g));
+    ready=true;
+    resize(); apply(Store.state, Store.state);
+    canvas.classList.add('ready');
+    poster.classList.add('opacity-0','pointer-events-none');
+    status('Atelier 3D aktif','bi-badge-3d','text-leaf');
+    setTimeout(()=>{ statusEl.style.transition='opacity .5s'; statusEl.style.opacity='0'; }, 2600);
+    bind(); start();
+  }catch(err){ console.warn('3D gagal dimuat:', err); fail(); }
+}
+
+/* ── penerapan state ───────────────────────────────────────── */
+const VAR = {
+  cendana:{liquid:'#C97A2B', glass:'#E8C79A'},
+  melati:{liquid:'#DCCE86', glass:'#EFE6C4'},
+  tembakau:{liquid:'#8E3A22', glass:'#D9A98A'}
+};
+function apply(s){
+  if(!ready) return;
+  const v = VAR[s.variant] || VAR.cendana;
+  liquidColor = new THREE.Color(v.liquid);
+  glassColor = new THREE.Color(v.glass);
+  targetScale = s.size===30 ? .84 : s.size===100 ? 1.16 : 1;
+  targetFill = .30 + ((s.fill-20)/75) * 1.0;
+  orbit.tR = clamp(6.0/(s.zoom/100), 3.6, 9);
+  bloom.strength = s.bloom/100; bloom.enabled = s.bloom>0;
+  const inten = s.intensity/100;
+  keyLight.intensity = 60*inten; rimLight.intensity = 26*inten; fillLight.intensity = 12*inten;
+  const a = s.angle*Math.PI/180;
+  keyLight.position.set(Math.cos(a)*4.2, 4.5, Math.sin(a)*4.2);
+  keyLight.target.position.set(0,1.1,0); keyLight.target.updateMatrixWorld();
+  rimLight.position.set(Math.cos(a+2.5)*3.6, 2.2, Math.sin(a+2.5)*3.6);
+  dust.visible = s.atmosphere; glow.visible = s.atmosphere;
+  scene.fog.density = s.atmosphere ? .055 : .012;
+  labelMesh.visible = s.label;
+  const cap = {hemat:1, seimbang:1.5, tajam:2}[s.quality] || 1.5;
+  const dpr = Math.min(window.devicePixelRatio||1, cap);
+  if(Math.abs(renderer.getPixelRatio()-dpr)>.01){ renderer.setPixelRatio(dpr); composer.setPixelRatio(dpr); resize(); }
+  if(labelMesh.userData.sig !== s.variant+'-'+s.size){
+    labelMesh.userData.sig = s.variant+'-'+s.size;
+    const old = labelMesh.material.map; labelMesh.material.map = makeLabel(); labelMesh.material.needsUpdate=true;
+    if(old) old.dispose();
+  }
+}
+function applyTheme(){
+  if(!ready) return;
+  const c = themeColors();
+  const light = Store.theme==='light';
+  makeBg(); buildEnv();
+  scene.fog.color.setHex(c.fog);
+  plinth.material.color.setHex(c.plinth);
+  glow.material.opacity = c.glow;
+  glass.material.transmission = light ? .72 : 1;
+  glass.material.envMapIntensity = light ? .72 : 1.25;
+  liquid.material.envMapIntensity = light ? .55 : .9;
+  liquid.material.emissiveIntensity = light ? .05 : .14;
+  renderer.toneMappingExposure = c.exposure;
+}
+
+/* ── ukuran ────────────────────────────────────────────────── */
+function resize(){
+  if(!ready) return;
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(2, Math.floor(r.width)), h = Math.max(2, Math.floor(r.height));
+  renderer.setSize(w,h,false); composer.setSize(w,h);
+  camera.aspect = w/h; camera.updateProjectionMatrix();
+}
+
+/* ── interaksi ─────────────────────────────────────────────── */
+function setEngaged(v){
+  engaged = v;
+  canvas.parentElement.style.boxShadow = v ? 'inset 0 0 0 1px rgb(var(--gold)/.55)' : '';
+  hint.innerHTML = v
+    ? '<i class="bi bi-arrows-move mr-1 text-gold"></i> Gulir untuk zoom · Esc keluar'
+    : '<i class="bi bi-hand-index-thumb mr-1 text-gold"></i> Seret untuk memutar';
+}
+function bind(){
+  canvas.addEventListener('pointerdown', e=>{
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===1){ dragging=true; lastX=e.clientX; lastY=e.clientY; canvas.classList.add('grabbing'); canvas.setPointerCapture(e.pointerId); }
+    if(pointers.size===2){ const p=[...pointers.values()]; pinchDist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y); }
+    setEngaged(true);
+  });
+  canvas.addEventListener('pointermove', e=>{
+    if(!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===2){
+      const p=[...pointers.values()], d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+      if(pinchDist){ orbit.tR = clamp(orbit.tR*(pinchDist/d), 3.6, 9); syncZoom(); }
+      pinchDist=d; return;
+    }
+    if(!dragging) return;
+    orbit.tTheta -= (e.clientX-lastX)*.007;
+    orbit.tPhi = clamp(orbit.tPhi - (e.clientY-lastY)*.005, 1.0, 1.62);
+    lastX=e.clientX; lastY=e.clientY;
+  }, {passive:true});
+  const up = e=>{ pointers.delete(e.pointerId); if(pointers.size<2) pinchDist=0; if(pointers.size===0){ dragging=false; canvas.classList.remove('grabbing'); } };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('pointerleave', ()=>{ if(!dragging) setEngaged(false); });
+  canvas.addEventListener('wheel', e=>{
+    if(!engaged) return;
+    e.preventDefault();
+    orbit.tR = clamp(orbit.tR*(1+e.deltaY*.0012), 3.6, 9); syncZoom();
+  }, {passive:false});
+  canvas.addEventListener('keydown', e=>{
+    const k=e.key; let used=true;
+    if(k==='ArrowLeft') orbit.tTheta-=.16;
+    else if(k==='ArrowRight') orbit.tTheta+=.16;
+    else if(k==='ArrowUp') orbit.tPhi=clamp(orbit.tPhi-.08,1.0,1.62);
+    else if(k==='ArrowDown') orbit.tPhi=clamp(orbit.tPhi+.08,1.0,1.62);
+    else if(k==='+'||k==='='){ orbit.tR=clamp(orbit.tR*.92,3.6,9); syncZoom(); }
+    else if(k==='-'||k==='_'){ orbit.tR=clamp(orbit.tR*1.08,3.6,9); syncZoom(); }
+    else if(k==='Escape') setEngaged(false);
+    else used=false;
+    if(used){ e.preventDefault(); setEngaged(true); }
+  });
+  window.addEventListener('keydown', e=>{ if(e.key==='Escape') setEngaged(false); });
+
+  io = new IntersectionObserver(es=>{ visible = es[0].isIntersecting; visible? start() : stop(); }, {threshold:.01});
+  io.observe(canvas.parentElement);
+  document.addEventListener('visibilitychange', ()=>{ document.hidden? stop() : start(); });
+  ro = new ResizeObserver(()=>resize()); ro.observe(canvas.parentElement);
+  window.addEventListener('sekar:theme', applyTheme);
+  window.addEventListener('sekar:export', exportPNG);
+  window.addEventListener('pagehide', destroy, {once:true});
+}
+function syncZoom(){
+  const z = Math.round(600/orbit.tR);
+  Store.set({zoom: clamp(z,70,160)});
+}
+function exportPNG(){
+  if(!ready){ exportSVG(); return; }
+  composer.render();
+  try{
+    const url = renderer.domElement.toDataURL('image/png');
+    const a=document.createElement('a'); a.href=url; a.download=`sekar-${Store.state.variant}-${Store.state.size}ml.png`; a.click();
+  }catch(e){ exportSVG(); }
+}
+
+/* ── loop tunggal ──────────────────────────────────────────── */
+let last = 0;
+function start(){ if(ready && rafId===null && visible && !document.hidden){ last=performance.now(); rafId=requestAnimationFrame(tick); } }
+function stop(){ if(rafId!==null){ cancelAnimationFrame(rafId); rafId=null; } }
+function tick(now){
+  rafId = requestAnimationFrame(tick);
+  const dt = Math.min((now-last)/1000, .05); last=now;
+  const s = Store.state, spin = window.innerWidth>=1024 ? Store.motion.scroll : 0;
+
+  if(s.autoRotate && !dragging && !REDUCED) orbit.tTheta += dt*(s.speed/100)*.5;
+  orbit.theta += (orbit.tTheta-orbit.theta)*.1;
+  orbit.phi   += (orbit.tPhi-orbit.phi)*.1;
+  orbit.r     += (orbit.tR-orbit.r)*.1;
+
+  const drift = REDUCED?0:Math.sin(now*.00013)*.022;
+  const theta = orbit.theta + spin*Math.PI*.85;
+  const phi = clamp(orbit.phi + drift - spin*.1, .95, 1.66);
+  const r = orbit.r*(1-spin*.05);
+  camera.position.set(r*Math.sin(phi)*Math.sin(theta), 1.18 + r*Math.cos(phi), r*Math.sin(phi)*Math.cos(theta));
+  camera.lookAt(0, 1.16 + spin*.12, 0);
+
+  const sc = bottle.scale.x + (targetScale-bottle.scale.x)*.12;
+  bottle.scale.setScalar(sc);
+  liquid.scale.y += (targetFill-liquid.scale.y)*.12;
+  if(liquidColor){
+    liquid.material.color.lerp(liquidColor,.09);
+    liquid.material.emissive.lerp(liquidColor,.09);
+    glass.material.attenuationColor.lerp(glassColor,.09);
+  }
+  const tints=[0xFFC46B,0xFFF0D0,0xFF7A4A];
+  if(!chapterTint) chapterTint=new THREE.Color(tints[0]);
+  chapterTint.lerp(new THREE.Color(tints[Store.motion.chapter]||tints[0]), .05);
+  keyLight.color.copy(chapterTint);
+
+  if(dust.visible && !REDUCED){
+    const pos = dust.geometry.attributes.position, seed=dust.userData.seed;
+    for(let i=0;i<seed.length;i++){
+      let y = pos.array[i*3+1] + dt*.055*(.4+ (i%7)/10);
+      if(y>3.5) y=0;
+      pos.array[i*3+1]=y;
+      pos.array[i*3] += Math.sin(now*.0004+seed[i])*.0007;
+    }
+    pos.needsUpdate = true;
+  }
+  glow.scale.setScalar(1 + (REDUCED?0:Math.sin(now*.0004)*.035));
+  ring.material.emissiveIntensity = .3 + (REDUCED?0:Math.sin(now*.0009)*.08);
+
+  composer.render();
+
+  fpsAcc += dt; fpsFrames++;
+  if(fpsAcc>3){
+    const fps = fpsFrames/fpsAcc; fpsAcc=0; fpsFrames=0;
+    if(!autoTuned && !dragging && fps<32 && s.quality!=='hemat'){
+      autoTuned = true;
+      Store.set({quality: s.quality==='tajam'?'seimbang':'hemat'});
+    }
+  }
+}
+
+/* ── bersih-bersih ─────────────────────────────────────────── */
+function destroy(){
+  stop();
+  if(io) io.disconnect(); if(ro) ro.disconnect();
+  window.removeEventListener('sekar:theme', applyTheme);
+  window.removeEventListener('sekar:export', exportPNG);
+  if(scene) scene.traverse(o=>{
+    if(o.geometry) o.geometry.dispose();
+    const mats = Array.isArray(o.material)?o.material:(o.material?[o.material]:[]);
+    mats.forEach(m=>{ for(const k in m){ const v=m[k]; if(v && v.isTexture) v.dispose(); } m.dispose(); });
+  });
+  trash.forEach(t=>t.dispose && t.dispose());
+  if(envRT) envRT.dispose();
+  if(bgTex) bgTex.dispose();
+  if(composer) composer.dispose();
+  if(renderer) renderer.dispose();
+  ready=false;
+}
+
+Store.sub(apply);
+init();
+</script>
+</body>
+</html>
