@@ -27,7 +27,7 @@ melalui 10 tahap berikut:
      asumsi yang digunakan.
    - WAJIB MEMBERIKAN REKOMENDASI TEMA & TEORI WARNA TERBAIK: Analisis studi kasus
      pengguna (fungsi, industri/domain, audiens, konteks penggunaan), lalu beritahu
-     pengguna 1 tema utama paling ideal dari Katalog 34 Tema (Bagian 1) serta
+     pengguna 1 tema utama paling ideal dari Katalog 35 Tema (Bagian 1) serta
      pendekatan teori harmoni warna yang paling sesuai (Bagian 4) beserta alasan
      objektifnya (dan 1 opsi alternatif bila perlu) sebelum masuk ke tahap perancangan.
 
@@ -89,7 +89,7 @@ melalui 10 tahap berikut:
 1. KATALOG TEMA WEBSITE & PANDUAN REKOMENDASI STUDI KASUS
 ================================================================================
 
-[A. Katalog Lengkap 34 Tema Visual Website]
+[A. Katalog Lengkap 35 Tema Visual Website]
 
 Kelompok 1 — Tema Utama & Modern Populer:
 01. Minimalism
@@ -244,10 +244,17 @@ Kelompok 4 — Tema Tematik, Budaya & Estetika Khusus:
                  dan tegas, bingkai berbingkai lampu/garis ganda, nuansa pertunjukan.
     - Cocok    : Festival film, teater/pertunjukan panggung, jadwal acara hiburan,
                  kuliner klasik bergaya diner.
+35. Sumi-e / East Asian Ink Brush (Kaligrafi & Tinta Basah)
+    - Karakter : Sapuan kuas tinta hitam organik dengan ujung meruncing (tapered),
+                 variasi ketebalan dinamis (thick-to-thin), tekstur serat kuas kering
+                 (dry brush/kasure), aksen stempel/tinta merah vermilion, dan
+                 dominasi ruang kosong (Ma / negative space).
+    - Cocok    : Filosofi timur, budaya Jepang/Asia Timur, seni bela diri,
+                 sastra kontemplatif, dan editorial minimalis berkarakter kuat.
 
 [B. Matriks Rekomendasi Tema Berdasarkan Studi Kasus]
 Pada Tahap 1 (Discovery), AI wajib menganalisis aplikasi/website yang sedang dibuat
-oleh pengguna, lalu memberitahu pengguna pilihan tema terbaik dari seluruh 34 tema:
+oleh pengguna, lalu memberitahu pengguna pilihan tema terbaik dari seluruh 35 tema:
 - Aplikasi Kasir (POS), Admin, ERP, Analitik -> Functional / Utility-First (21)
   atau Data-Dense Dashboard (22) (hindari Glassmorphism/Neumorphism/Holographic
   yang menurunkan kontras baca cepat).
@@ -259,6 +266,8 @@ oleh pengguna, lalu memberitahu pengguna pilihan tema terbaik dari seluruh 34 te
   Minimalism (01), Hand-drawn (14), atau Retro 70s (27) (untuk kopi/kuliner retro).
 - Interior, Arsitektur, Furnitur, Spa, Wellness -> Japandi (29), Minimalism (01),
   atau Aurora Gradient (18).
+- Filosofi Timur, Budaya Asia Timur, Seni Bela Diri, Sastra Kontemplatif ->
+  Sumi-e / East Asian Ink Brush (35), Japandi (29), atau Minimalism (01).
 - Perhotelan Mewah, Fine Dining, Perhiasan, Gala -> Art Deco (26) atau Film Noir (25).
 - Firma Teknik, Rekayasa, Manufaktur, Hardware -> Blueprint (31) atau Terminal (13).
 - Jurnalisme, Buletin, Esai, Publikasi Sastra -> Newspaper (32) atau Swiss Editorial (09).
@@ -629,7 +638,7 @@ Dilarang keras menghasilkan pola generik berikut:
 ================================================================================
 [Alur 10 Tahap & Desain]
 [ ] Tahap 1-6 (Discovery, User Flow, Wireframe, Design System, High-Fi, Handoff)
-    telah dijalankan; tema terbaik dari 34 katalog dan teori warna paling sesuai
+    telah dijalankan; tema terbaik dari 35 katalog dan teori warna paling sesuai
     dengan proyek pengguna telah diberitahukan secara eksplisit.
 [ ] Desain spesifik untuk subjek proyek (mengacu standar kualitas tata letak
     seperti Readymag), bukan template umum.
