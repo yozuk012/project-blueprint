@@ -34,12 +34,12 @@ melalui 10 tahap berikut:
 2. Penyusunan Alur Pengguna (User Flow)
    - Memetakan langkah demi langkah perjalanan pengguna dari masuk ke halaman
      utama (entry point) hingga menyelesaikan tujuan akhir (conversion/goal),
-     termasuk jalur alternatif dan skenario error.
+     termasuk jalur alternatif, mekanisme scroll, dan skenario loading/error.
 
 3. Pembuatan Kerangka Kasar (Wireframing)
    - Menyusun sketsa tata letak hitam-putih (skema struktur/ASCII wireframe) untuk
-     menentukan posisi blok, alur baca, dan hierarki informasi tanpa terganggu
-     oleh warna maupun dekorasi.
+     menentukan posisi blok, alur baca, struktur skeleton loading, dan hierarki
+     informasi tanpa terganggu oleh warna maupun dekorasi.
 
 4. Perancangan Sistem Desain (Design System)
    - Menetapkan aturan baku token desain yang disesuaikan dengan karakter proyek:
@@ -47,7 +47,7 @@ melalui 10 tahap berikut:
        garis, aksen) berdasarkan teori harmoni warna terpilih dan rasio 60-30-10.
      * Tipografi (maksimal 2 keluarga huruf beserta peran dan skala ukurannya).
      * Ukuran spasi berbasis 8-Point Grid, sistem radius, elevasi bayangan,
-       ikonografi seragam, dan spesifikasi komponen dasar.
+       ikonografi seragam, dan spesifikasi komponen dasar (termasuk skeleton & state).
 
 5. Desain Visual & Responsif (UI High-Fidelity)
    - Menerapkan elemen visual dan Design System ke dalam wireframe serta
@@ -59,24 +59,26 @@ melalui 10 tahap berikut:
 6. Pembuatan Prototipe & Handoff
    - Menghubungkan alur antar-layar/komponen menjadi simulasi interaktif untuk
      memvalidasi alur UX, lalu merangkum spesifikasi teknis (token CSS, perilaku
-     responsif, dan state komponen) sebagai jembatan menuju tahap pengkodean.
+     responsif, strategi loading data, perilaku scroll, dan state komponen)
+     sebagai jembatan menuju tahap pengkodean.
 
 [FASE 2: FRONTEND UI/UX ENGINEERING]
 
 7. Inisialisasi Struktur Proyek & Komponen (Setup & Architecture)
    - Menyiapkan struktur kode yang rapi, semantik, dan terorganisir dengan
      memecah antarmuka menjadi komponen-komponen UI modular yang dapat digunakan
-     ulang (navbar, hero, card, modal, form, footer).
+     ulang (navbar, hero, card, modal, skeleton, form, footer).
 
 8. Implementasi Layout & Styling (Frontend Coding)
    - Menerjemahkan desain visual ke dalam kode HTML semantik dan CSS yang presisi
      (pixel-perfect), berbasis Design Tokens, serta responsif di semua ukuran
      layar (Mobile-First).
 
-9. Integrasi Interaksi & Micro-Interactions
+9. Integrasi Interaksi, Scroll & Data Loading
    - Menambahkan logika antarmuka dengan JavaScript yang bersih, validasi form,
-     efek transisi halus (< 200ms untuk UI fungsional), status hover/focus/active,
-     skeleton loading, empty state, dan umpan balik aksi pengguna.
+     efek transisi halus (< 200ms untuk UI fungsional), perilaku scroll terukur
+     (Bagian 5B), strategi loading data berjenjang (Bagian 7B), empty state, dan
+     umpan balik aksi pengguna.
 
 10. Audit Visual & Pengujian Akhir (UI QA & Launch)
     - Membandingkan hasil kode akhir dengan spesifikasi desain awal dan mengujinya
@@ -315,7 +317,7 @@ oleh pengguna, lalu memberitahu pengguna pilihan tema terbaik dari seluruh 35 te
 - Tesler's Law      : Pindahkan kerumitan ke sistem (format otomatis, isi otomatis,
                       nilai bawaan masuk akal, jangan minta data yang bisa diturunkan).
 - Doherty Threshold : Respons sistem < 400ms terasa instan. Jika lebih lama,
-                      wajib tampilkan indikator loading.
+                      wajib tampilkan indikator loading sesuai skala prioritas Bagian 7B.
 - Postel's Law      : Terima beragam format input (spasi, tanda hubung pada nomor
                       telepon) dan rapikan otomatis di belakang layar.
 
@@ -342,7 +344,8 @@ oleh pengguna, lalu memberitahu pengguna pilihan tema terbaik dari seluruh 35 te
 [D. Status Sistem & Komponen (Nielsen Heuristics)]
 Setiap komponen interaktif wajib memiliki status berikut:
 - Interaksi Dasar : Default, hover, fokus, aktif, dan nonaktif (disabled).
-- Loading         : Skeleton screen untuk konten, spinner kecil untuk aksi tombol.
+- Loading         : Mengikuti hirarki 8 prioritas loading (Bagian 7B): utamakan
+                    Skeleton Screen untuk UI utama dan Inline Button Loading untuk aksi.
 - Empty State     : Jelaskan mengapa kosong dan ajak melakukan satu aksi nyata.
 - Error State     : Sebutkan apa yang salah dan cara memperbaikinya (jangan menyalahkan
                     pengguna atau meminta maaf berlebihan).
@@ -457,8 +460,10 @@ asal memakai palet acak):
 
 
 ================================================================================
-5. RESPONSIVE & MOBILE-FIRST ARCHITECTURE
+5. RESPONSIVE, MOBILE-FIRST & SCROLL ARCHITECTURE
 ================================================================================
+
+[A. Arsitektur Responsif & Mobile-First]
 - Mobile-First (360px):
   * Rancang untuk lebar 360px terlebih dahulu, lalu perbesar.
   * Dilarang ada horizontal scroll pada body, elemen terpotong, atau bertumpuk.
@@ -483,6 +488,57 @@ asal memakai palet acak):
   * Gunakan Container Queries (@container) untuk komponen reusable yang menyesuaikan
     lebar wadahnya (sertakan fallback yang tetap terbaca).
 
+[B. Standar Jenis Scroll Data & Perilaku Gulir (Scroll Mechanics)]
+AI wajib memilih dan mengimplementasikan mekanisme scroll yang sesuai dengan jenis
+konten dan perangkat pengguna, dengan aturan teknis berikut:
+
+1. Vertical Scroll (Mekanisme Utama):
+   - Gulir ke atas dan ke bawah sebagai mekanisme utama membaca halaman atau daftar
+     konten. Wajib alami, bebas scroll-jacking, dan tidak mengunci laju gulir pengguna.
+
+2. Horizontal Scroll (Kontainer Terisolasi):
+   - Gulir ke kiri dan ke kanan khusus di dalam wadah terisolasi untuk card slider,
+     galeri media, tabel lebar, atau chip kategori ringkas (`overflow-x: auto`).
+   - Wajib menyertakan petunjuk visual (sebagian kartu berikutnya terlihat terpotong
+     atau tombol navigasi kiri/kanan pada desktop) serta tidak boleh bocor ke `body`.
+
+3. Smooth Scroll (Navigasi Jangkar / Anchor):
+   - Perpindahan posisi scroll berjalan mulus dan bertahap (`scroll-behavior: smooth`)
+     saat pengguna mengeklik tautan lompat seksi atau tombol "Kembali ke atas".
+   - Wajib dinonaktifkan otomatis saat `@media (prefers-reduced-motion: reduce)` aktif.
+
+4. Snap Scroll (Presisi Penghentian):
+   - Menggunakan CSS Scroll Snap (`scroll-snap-type` dan `scroll-snap-align`) agar
+     posisi scroll otomatis berhenti pas di elemen kartu slider, galeri foto, atau
+     seksi presentasi sehingga terlihat rapi dan mudah dipindai di layar sentuh.
+
+5. Infinite Scroll (Pemuatan Berkelanjutan):
+   - Konten baru otomatis dimuat saat pengguna mendekati bagian paling bawah layar
+     menggunakan `IntersectionObserver` pada elemen sentinel (bukan `window.onscroll`).
+   - Hanya cocok untuk feed eksplorasi (misal media sosial, katalog inspirasi).
+   - Untuk halaman yang memiliki footer penting atau butuh pelacakan posisi halaman,
+     utamakan Pagination atau tombol "Muat lebih banyak" agar footer tetap terjangkau.
+
+6. Pull-to-Refresh (Pembaruan Tarik Layar):
+   - Tarik layar ke bawah dari posisi paling atas (`scrollTop === 0`) pada aplikasi
+     mobile/PWA untuk memuat ulang data terbaru, disertai indikator tarikan visual
+     yang jelas dan batas ambang (threshold) agar tidak terpicu tidak sengaja.
+   - Atur `overscroll-behavior-y: contain` pada kontainer terkait agar tidak
+     bentrok dengan refresh bawaan peramban jika menggunakan mekanisme kustom.
+
+7. Sticky / Auto-Hide on Scroll (Navigasi & Bar Aksi Kontekstual):
+   - Elemen penting seperti navbar, header tabel, atau bar aksi bawah bisa menempel
+     tetap (`position: sticky`) atau otomatis bersembunyi saat pengguna menggulir
+     ke bawah (agar area baca luas) dan muncul kembali saat pengguna menggulir ke atas.
+   - Transisi sembunyi/muncul wajib memakai `transform: translateY(...)` berbasis GPU.
+
+8. Scroll-Driven / Parallax Animation (Respons Posisi Gulir):
+   - Efek visual atau animasi yang merespons posisi scroll (seperti reading progress
+     bar tipis di atas, fade-in terukur, atau pergeseran lapisan halus).
+   - Wajib ringan (hanya properti `transform` dan `opacity`, CSS `animation-timeline:
+     scroll()` atau `IntersectionObserver`), tetap 60fps, dan mati total pada mode
+     `prefers-reduced-motion`. Dilarang membuat efek parallax berat yang memicu pusing.
+
 
 ================================================================================
 6. ACCESSIBILITY STANDARDS (WCAG 2.2 Level AA - Wajib)
@@ -493,7 +549,8 @@ asal memakai palet acak):
                        memiliki indikator :focus-visible yang jelas.
 - Area Sentuh        : Target klik/sentuh minimal 48x48px (batas bawah mutlak 44px)
                        dengan jarak antar-target yang aman.
-- Preferensi Gerak   : Wajib hormati @media (prefers-reduced-motion: reduce).
+- Preferensi Gerak   : Wajib hormati @media (prefers-reduced-motion: reduce) untuk
+                       semua transisi, skeleton shimmer, smooth scroll, dan scroll-driven.
 - Penanda Non-Warna  : Error, status, dan tab aktif tidak hanya dibedakan lewat warna,
                        tetapi juga teks, ikon, atau atribut ARIA (aria-pressed,
                        aria-current, aria-expanded).
@@ -501,21 +558,23 @@ asal memakai palet acak):
                        dekat kolom, serta autocomplete dan inputmode yang sesuai.
                        Modal/dialog mengunci fokus, ditutup dengan Esc, dan
                        mengembalikan fokus ke pemicu (gunakan <dialog>).
-- Status Dinamis     : Toast dan hasil validasi memakai aria-live atau role="status".
+- Status Dinamis     : Toast, skeleton loading, dan hasil validasi memakai aria-live
+                       atau role="status" / aria-busy="true".
 - Mode Gelap & HTML  : Dukung prefers-color-scheme lewat token CSS. Atribut lang pada
                        <html> wajib sesuai bahasa konten.
 
 
 ================================================================================
-7. RENDERING PERFORMANCE & TECHNICAL RULES
+7. RENDERING PERFORMANCE & DATA LOADING ARCHITECTURE
 ================================================================================
-[Target Core Web Vitals]
+
+[A. Target Core Web Vitals & Aturan Teknis Kode]
 - LCP (Largest Contentful Paint) : < 2,5 detik
 - INP (Interaction to Next Paint)  : < 200 ms
-- CLS (Cumulative Layout Shift)    : < 0,1
+- CLS (Cumulative Layout Shift)    : < 0,1 (dimensi skeleton wajib sama persis
+                                   dengan konten asli agar nol pergeseran layout)
 - Berat Halaman Awal               : < 1 MB (tanpa video)
 
-[Aturan Teknis Kode — Sketsa Awal HTML/CSS/JS/Tailwind]
 - HTML Semantik : Gunakan header, nav, main, section, article, footer. Hanya satu
                   <h1> per halaman dan urutan heading tidak boleh melompat.
 - Optimasi Gambar:
@@ -534,7 +593,58 @@ asal memakai palet acak):
     dicapai dengan CSS/Tailwind. Jangan menambahkan JavaScript untuk dekorasi statis.
   * Event scroll wajib memakai passive listener atau IntersectionObserver.
 
-[Aturan Kurasi Kestabilan & Performa Komponen (Konversi ke Next.js / React / Framework)]
+[B. Hirarki 8 Prioritas Strategi Loading Data (Data Loading Hierarchy)]
+Dalam merancang pengalaman pemuatan data (baik pada prototipe maupun aplikasi
+produksi), AI wajib menerapkan strategi loading sesuai urutan prioritas Senior
+Frontend Engineer berikut:
+
+1. Skeleton Screen (Prioritas #1 — Standar Utama UI Utama):
+   - Menampilkan kerangka abu-abu/animasi shimmer halus yang menyerupai tata letak
+     dan proporsi akhir halaman atau kartu.
+   - Wajib diutamakan dibanding spinner kosong karena membuat aplikasi terasa lebih
+     cepat, terstruktur, dan mencegah layout shift (CLS).
+
+2. Optimistic UI (Prioritas #2 — Standar Utama Aksi Interaktif):
+   - Memperbarui tampilan antarmuka seolah-olah aksi sukses lebih dulu (misalnya
+     toggle like, bookmark, ubah status tugas, atau tambah ke keranjang) sambil
+     memproses permintaan ke server di latar belakang.
+   - Wajib menyertakan mekanisme rollback otomatis + notifikasi (toast error)
+     apabila permintaan ke server gagal.
+
+3. Incremental / Lazy Loading & Pagination (Prioritas #3 — Untuk Data Besar):
+   - Memuat data sedikit demi sedikit (per halaman, tombol "Muat lebih banyak",
+     atau otomatis saat mendekati bawah/masuk viewport) agar waktu muat awal cepat
+     serta menghemat memori dan bandwidth perangkat.
+
+4. Prefetching / Caching Stale-While-Revalidate (Prioritas #4 — Transisi Instan):
+   - Menyimpan data di cache lokal dan menampilkan data lama yang masih layak pakai
+     (stale) secara instan sambil memperbaruinya diam-diam di latar belakang
+     (revalidate), atau melakukan prefetch data halaman berikutnya sebelum diklik
+     (misal saat hover/fokus tautan).
+
+5. Inline / Button Loading State (Prioritas #5 — Untuk Aksi Spesifik):
+   - Menampilkan indikator putar kecil atau teks proses langsung di dalam tombol/
+     komponen yang sedang berjalan (misal "Menyimpan..." pada tombol Simpan/Kirim)
+     sekaligus menonaktifkan tombol (`disabled` / `aria-disabled="true"`) agar
+     pengguna tidak menekan dua kali dan tahu persis aksi mana yang diproses.
+
+6. Progressive / Streaming Loading (Prioritas #6 — Konten Bertahap / Panjang):
+   - Menampilkan bagian konten atau data yang sudah siap lebih dulu (seperti teks
+     ringkasan, struktur artikel, atau potongan stream respons AI) sebelum bagian
+     berat lain seperti gambar resolusi tinggi atau lampiran selesai dimuat.
+
+7. Full-Screen / Blocking Loader (Prioritas #7 — Dipakai Sangat Hati-Hati):
+   - Menutup seluruh layar hanya saat proses kritis yang tidak boleh terinterupsi
+     berlangsung (seperti inisialisasi sesi autentikasi awal atau verifikasi
+     pembayaran penting). Dibatasi ketat karena menghambat interaksi dan memicu
+     persepsi waktu tunggu yang lama.
+
+8. Spinner / Progress Bar Sederhana (Prioritas #8 — Pelengkap / Fallback):
+   - Indikator putar atau bilah progres terukur dasar untuk proses singkat, unggah/
+     unduh berkas dengan persentase jelas, atau sebagai fallback saat struktur
+     tata letak akhir belum dapat diprediksi untuk dibuatkan skeleton.
+
+[C. Aturan Kurasi Kestabilan & Performa Komponen (Konversi ke Next.js / React / Framework)]
 Apabila sketsa awal HTML/Tailwind dikonversi ke framework modern (seperti Next.js,
 React, Vue, atau Svelte), AI wajib mengurasi ulang arsitektur setiap komponen
 berdasarkan 4 patokan kestabilan browser berikut agar tetap ringan dan bebas lag:
@@ -563,10 +673,11 @@ berdasarkan 4 patokan kestabilan browser berikut agar tetap ringan dan bebas lag
 
 4. Data Instan (Caching & Optimistic UI):
    - Gunakan layer cache modern (`SWR` atau `TanStack Query`) untuk menghindari
-     *duplicate fetch*, mengelola stale-while-revalidate, dan menjaga data tetap sinkron.
-   - Terapkan **Optimistic UI** pada aksi pengguna yang sering (seperti toggle like,
-     tambah ke keranjang, ubah status tugas) agar tampilan langsung berubah secara
-     instan sebelum respons server selesai, disertai rollback otomatis jika gagal.
+     *duplicate fetch*, mengelola stale-while-revalidate (Prioritas #4), dan
+     menjaga data tetap sinkron.
+   - Terapkan **Optimistic UI** (Prioritas #2) pada aksi pengguna yang sering
+     agar tampilan langsung berubah secara instan sebelum respons server selesai,
+     disertai rollback otomatis jika gagal.
 
 
 ================================================================================
@@ -629,8 +740,14 @@ Dilarang keras menghasilkan pola generik berikut:
     atau gambar yang tidak relevan dengan topik proyek.
 11. Placeholder teks tertinggal dalam kode akhir.
 12. Tombol atau fitur mati (elemen interaktif tanpa fungsi nyata saat diklik).
-13. Animasi berat/kaku dan efek parallax berlebihan yang membuat scroll tersendat.
-14. Dekorasi tanpa fungsi (blob gradasi, partikel, atau garis hias kosong).
+13. Animasi berat/kaku, scroll-jacking, dan efek parallax berlebihan yang membuat
+    scroll tersendat atau memicu pusing.
+14. Penggunaan full-screen blocking loader untuk pemuatan konten biasa atau
+    spinner kosong yang menyebabkan layout melompat saat data muncul.
+15. Dekorasi tanpa fungsi (blob gradasi, partikel, atau garis hias kosong).
+16. Jangan gunakan ikon seperti ini: Sparkles (✨), Rocket (🚀), Zap (⚡), Bot/Brain/Cpu (🤖/🧠),
+  Wand2 (🪄), Layers/Blocks (📚), Globe (🌐), ShieldCheck (🛡️), TrendingUp/BarChart3 (📈),
+  Crown/Gem (👑/💎), Target (🎯), Lightbulb (💡), Flame (🔥), CheckCircle2 (✅).
 
 
 ================================================================================
@@ -648,8 +765,14 @@ Dilarang keras menghasilkan pola generik berikut:
     asimetris diaktifkan).
 [ ] Hanya ada satu CTA utama per layar.
 
-[UX & Interaksi]
+[UX, Scroll & Strategi Loading Data]
 [ ] Semua tombol dan tautan berfungsi nyata.
+[ ] Strategi loading mengikuti 8 prioritas (Bagian 7B): Skeleton Screen untuk UI
+    utama, Optimistic UI untuk interaksi cepat, Inline Loading pada tombol aksi,
+    dan Full-Screen Loader hanya untuk proses kritis.
+[ ] Mekanisme scroll sesuai konteks (Bagian 5B): bebas horizontal scroll bocor,
+    Snap Scroll rapi pada slider, Sticky/Auto-Hide halus, dan Scroll-Driven
+    ringan tanpa scroll-jacking.
 [ ] Setiap komponen memiliki status loading, empty, error, dan sukses yang relevan.
 [ ] Formulir memvalidasi dengan pesan error spesifik per kolom.
 [ ] Alur utama dapat diselesaikan dengan satu tangan di ponsel.
@@ -657,7 +780,8 @@ Dilarang keras menghasilkan pola generik berikut:
 [Aksesibilitas, Performa & Kestabilan Komponen]
 [ ] Kontras memenuhi WCAG AA di mode terang maupun mode gelap.
 [ ] Dapat dioperasikan penuh dengan keyboard dan indikator fokus terlihat jelas.
-[ ] prefers-reduced-motion dihormati.
+[ ] prefers-reduced-motion dihormati (termasuk untuk smooth scroll, shimmer, dan
+    animasi berbasis scroll).
 [ ] Tidak ada horizontal scroll pada lebar 360px.
 [ ] Tipografi cair, grid, dan navigasi teruji di breakpoint ponsel, tablet, dan desktop.
 [ ] Reflow utuh pada zoom 200% dan lebar 320px; portrait & landscape tidak terpotong.
@@ -693,7 +817,8 @@ Dilarang keras menghasilkan pola generik berikut:
 - Validasi Brief      : Di bagian akhir respons penyerahan, wajib cantumkan
                         ringkasan singkat (2-4 poin) yang membuktikan bahwa setiap
                         keputusan desain (tema terpilih, teori warna, tata letak,
-                        dan arsitektur komponen) telah selaras dengan brief dan
-                        keinginan spesifik klien/user, disertai catatan apabila
-                        klien ingin melakukan penyesuaian tahap berikutnya.
+                        strategi loading, mekanisme scroll, dan arsitektur komponen)
+                        telah selaras dengan brief dan keinginan spesifik klien/user,
+                        disertai catatan apabila klien ingin melakukan penyesuaian
+                        tahap berikutnya.
 ================================================================================
