@@ -48,6 +48,9 @@ Berikut adalah beberapa contoh hasil uji coba antarmuka yang dibuat menggunakan 
 * [**Demo 2 — Uji Coba Gemini 2**](https://yozuk012.github.io/project-blueprint/demo/demo-gemini-neon-2.html) *(Protokol `DESIGN.MD`)*
 * [**Demo 3 — Uji Coba GPT Models**](https://yozuk012.github.io/project-blueprint/demo/demo-gpt-models.html) *(Protokol `DESIGN.MD`)*
 * [**Demo 4 — Uji Coba Qwen Models**](https://yozuk012.github.io/project-blueprint/demo/demo-qwen-models.html) *(Protokol `DESIGN.MD`  DAN `DESIGN-3D-WEB.md`)*
+
+[**Demo 5 - Uji Coba Copilot Models**](https://yozuk012.github.io/project-blueprint/demo/demo-copilot-models.html) *(Protokol `DESIGN.MD`)*
+
 * *Uji Coba Lanjutan (`DESIGN-3D-WEB.md`):* Eksplorasi *Dotted 3D Globe* (KILN Studio) serta *Interactive 3D Product Showcase* (Kelana Atelier & SEKAR Parfum Nusantara) dengan kontrol performa render real-time.
 
 ---
